@@ -1,8 +1,7 @@
 'use client';
-import { motion } from 'motion/react';
 import { ArrowRight, FileText } from 'lucide-react';
 import Image from 'next/image';
-import myPic from '@/assets/my_pic.jpeg';
+import myPic from '@/assets/my_pic.webp';
 
 export function Hero() {
   return (
@@ -13,11 +12,8 @@ export function Hero() {
       <div className="w-full max-w-6xl mx-auto">
 
         {/* ── "hello world" — large italic serif above everything ── */}
-        <motion.p
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.5 }}
-          className="text-[60px] text-white mt-0 mb-1 leading-none select-none"
+        <p
+          className="text-[60px] text-white mt-0 mb-1 leading-none select-none animate-in fade-in slide-in-from-bottom-2 duration-500"
           style={{
             fontFamily: 'var(--font-serif)',
             fontStyle: 'italic',
@@ -25,18 +21,15 @@ export function Hero() {
           }}
         >
           hello world
-        </motion.p>
+        </p>
 
         {/* ── 2-column row: headline (left) + bio (right) ── */}
         <div className="flex flex-col md:flex-row md:items-center gap-10 md:gap-16">
 
           {/* LEFT — bold headline + buttons */}
           <div className="flex-[1.2] flex flex-col items-start">
-            <motion.h1
-              initial={{ opacity: 0, y: 24 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.55, delay: 0.1 }}
-              className="text-[22px] sm:text-[26px] md:text-[32px] lg:text-[36px] font-bold text-white/95 leading-[1.35] md:leading-[1.3] tracking-tight mb-8 md:mb-10 max-w-[280px] sm:max-w-[380px] md:max-w-[480px] lg:max-w-[520px]"
+            <h1
+              className="text-[22px] sm:text-[26px] md:text-[32px] lg:text-[36px] font-bold text-white/95 leading-[1.35] md:leading-[1.3] tracking-tight mb-8 md:mb-10 max-w-[280px] sm:max-w-[380px] md:max-w-[480px] lg:max-w-[520px] animate-in fade-in slide-in-from-bottom-3 duration-500"
               style={{ fontFamily: 'var(--font-display)' }}
             >
               Crafting intelligent products with code, cloud, &amp; a focus on seamless{' '}
@@ -49,14 +42,11 @@ export function Hero() {
               >
                 user experiences.
               </em>
-            </motion.h1>
+            </h1>
 
             {/* CTA Buttons */}
-            <motion.div
-              initial={{ opacity: 0, y: 20 }}
-              animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.5, delay: 0.22 }}
-              className="flex flex-wrap items-center gap-4"
+            <div
+              className="flex flex-wrap items-center gap-4 animate-in fade-in slide-in-from-bottom-4 duration-500 delay-100"
             >
               {/* See Projects — gradient button */}
               <a
@@ -80,24 +70,17 @@ export function Hero() {
                   Resume
                 </span>
               </a>
-            </motion.div>
+            </div>
           </div>
 
           {/* RIGHT — image + bio paragraph */}
-          <motion.div
-            initial={{ opacity: 0, x: 16 }}
-            animate={{ opacity: 1, x: 0 }}
-            transition={{ duration: 0.6, delay: 0.18 }}
-            className="flex-[0.8] flex flex-col items-start gap-6"
+          <div
+            className="flex-[0.8] flex flex-col items-start gap-6 animate-in fade-in slide-in-from-right-4 duration-500 delay-150"
           >
             {/* Profile Image with Faded/Smudged Edges */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85, filter: 'blur(10px)' }}
-              animate={{ opacity: 1, scale: 1, filter: 'blur(0px)' }}
-              transition={{ duration: 0.9, delay: 0.35, ease: [0.16, 1, 0.3, 1] }}
+            <div
               className="relative w-40 h-40 md:w-48 md:h-48 lg:w-56 lg:h-56 rounded-full overflow-hidden opacity-90 hover:opacity-100 transition-opacity duration-500"
               style={{
-                // The radial mask fades the edges into transparency, effectively smudging it into the background.
                 maskImage: 'radial-gradient(circle at center, black 40%, transparent 75%)',
                 WebkitMaskImage: 'radial-gradient(circle at center, black 40%, transparent 75%)',
               }}
@@ -106,11 +89,11 @@ export function Hero() {
                 src={myPic}
                 alt="Jashwanth Portrait"
                 fill
+                priority={true}
                 className="object-cover hover:scale-105 transition-transform duration-700"
                 sizes="(max-width: 768px) 160px, (max-width: 1024px) 192px, 224px"
-                priority
               />
-            </motion.div>
+            </div>
 
             <p className="text-[1rem] md:text-lg text-white/70 leading-relaxed max-w-[400px]">
               Hello, I&apos;m{' '}
@@ -121,7 +104,7 @@ export function Hero() {
               building fast, reliable, and user-centric applications with modern
               technologies.
             </p>
-          </motion.div>
+          </div>
 
         </div>
       </div>

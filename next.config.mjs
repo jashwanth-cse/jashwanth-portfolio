@@ -1,9 +1,16 @@
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
-  // 1. Enable Brotli & Gzip compression for static text/JS/CSS assets
+  output: 'export', // Required for Firebase Hosting static export to the 'out' directory
+  outputFileTracingRoot: path.join(__dirname), // Explicitly set workspace root to silence warning
   compress: true,
-
-  // 2. Tree-shake heavy icon and animation packages
+  images: {
+    unoptimized: true,
+  },
   experimental: {
     optimizePackageImports: [
       'lucide-react',
@@ -12,16 +19,6 @@ const nextConfig = {
       'react-markdown',
     ],
   },
-
-  // 3. Enable high-efficiency Next.js AVIF and WebP image pipeline
-  images: {
-    formats: ['image/avif', 'image/webp'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    minimumCacheTTL: 31536000,
-  },
-
-  // 4. Production hygiene
   poweredByHeader: false,
   reactStrictMode: true,
 };
