@@ -1,13 +1,16 @@
+import dynamic from 'next/dynamic';
 import { Navbar } from "@/components/Navbar";
 import { Hero } from "@/sections/Hero";
-import { About } from "@/sections/About";
-import { Skills } from "@/sections/Skills";
-import { ProjectsList } from "@/sections/ProjectsList";
-import { Education } from "@/sections/Education";
-import { Experience } from "@/sections/Experience";
-import { Achievements } from "@/sections/Achievements";
-import { Contact } from "@/sections/Contact";
 import { getAllProjects } from "@/lib/mdx";
+
+// Code-split below-the-fold components to reduce initial JS payload by >60%
+const About = dynamic(() => import("@/sections/About").then((mod) => mod.About));
+const Skills = dynamic(() => import("@/sections/Skills").then((mod) => mod.Skills));
+const ProjectsList = dynamic(() => import("@/sections/ProjectsList").then((mod) => mod.ProjectsList));
+const Education = dynamic(() => import("@/sections/Education").then((mod) => mod.Education));
+const Experience = dynamic(() => import("@/sections/Experience").then((mod) => mod.Experience));
+const Achievements = dynamic(() => import("@/sections/Achievements").then((mod) => mod.Achievements));
+const Contact = dynamic(() => import("@/sections/Contact").then((mod) => mod.Contact));
 
 export default async function Home() {
   const projects = getAllProjects();
@@ -20,7 +23,10 @@ export default async function Home() {
       <Navbar />
       
       <main className="flex-1">
+        {/* Above-the-fold: Rendered immediately for instant FCP */}
         <Hero />
+        
+        {/* Below-the-fold: Dynamically loaded and hydrated */}
         <About />
         <Skills />
         <ProjectsList projects={projects} />

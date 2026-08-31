@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import ReactMarkdown from 'react-markdown';
 import { ArrowUpRight, Github } from 'lucide-react';
+import Image from 'next/image';
 
 const ProjectsLogo = () => (
   <svg width="100" height="100" viewBox="0 0 70 70" fill="none" xmlns="http://www.w3.org/2000/svg" className="mb-2 -ml-2">
@@ -14,17 +15,18 @@ const ProjectsLogo = () => (
 const IPadViewer = ({ project }: { project: any }) => {
   const [imgIdx, setImgIdx] = useState(0);
   
-  // Robustly handle if user accidentally provides a string instead of an array in markdown
-  const imagesArray = Array.isArray(project.meta.images) ? project.meta.images : (typeof project.meta.images === 'string' ? [project.meta.images] : []);
-  const images = imagesArray.length > 0 
+  const imagesArray: string[] = Array.isArray(project.meta.images) 
+    ? project.meta.images 
+    : (typeof project.meta.images === 'string' ? [project.meta.images] : []);
+    
+  const images: string[] = imagesArray.length > 0 
     ? imagesArray 
     : [project.meta.image || '/assets/placeholder-project.png'];
 
   useEffect(() => {
-    setImgIdx(0); // Reset index when project changes
+    setImgIdx(0);
     if (images.length <= 1) return;
     
-    // Auto carousel every 3 seconds
     const timer = setInterval(() => {
       setImgIdx(prev => (prev + 1) % images.length);
     }, 3000);
@@ -46,22 +48,30 @@ const IPadViewer = ({ project }: { project: any }) => {
       {/* Screen Content */}
       <div className="w-full h-full overflow-hidden rounded-[0.4rem] relative bg-[#050505]">
         <AnimatePresence mode="wait">
-          <motion.img
+          <motion.div
             key={`${project.slug}-${imgIdx}`}
             initial={{ opacity: 0, scale: 0.98 }}
             animate={{ opacity: 1, scale: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.5 }}
-            src={images[imgIdx]}
-            alt={`${project.meta.title} screenshot ${imgIdx + 1}`}
-            className="w-full h-full object-contain"
-          />
+            className="relative w-full h-full"
+          >
+            <Image
+              src={images[imgIdx]}
+              alt={`${project.meta.title} screenshot ${imgIdx + 1}`}
+              fill
+              sizes="(max-width: 768px) 100vw, (max-width: 1200px) 80vw, 1000px"
+              className="object-contain"
+              loading="lazy"
+              quality={85}
+            />
+          </motion.div>
         </AnimatePresence>
 
-        {/* Carousel Indicators (if multiple images) */}
+        {/* Carousel Indicators */}
         {images.length > 1 && (
           <div className="absolute bottom-4 left-1/2 transform -translate-x-1/2 flex gap-2 bg-black/50 backdrop-blur-md px-3 py-1.5 rounded-full z-20">
-            {images.map((_, i) => (
+            {images.map((_: string, i: number) => (
               <div 
                 key={i} 
                 className={`w-1.5 h-1.5 rounded-full transition-all duration-300 ${i === imgIdx ? 'bg-pink-500 w-3' : 'bg-white/40'}`} 
@@ -98,9 +108,8 @@ export function ProjectsList({ projects }: { projects: any[] }) {
       {/* Thumbnail Carousel */}
       <div className="flex justify-center max-w-5xl mx-auto mb-16 px-4">
         <div className="flex gap-3 md:gap-4 overflow-x-auto p-3 md:p-4 snap-x snap-mandatory scrollbar-hide bg-[#151515] border border-white/5 rounded-[1.5rem] md:rounded-[2rem] w-full max-w-fit">
-          {projects.map((proj, idx) => {
+          {projects.map((proj: any, idx: number) => {
             const isActive = idx === activeIndex;
-            // Robustly extract the first image thumbnail
             const thumbArray = Array.isArray(proj.meta.images) ? proj.meta.images : (typeof proj.meta.images === 'string' ? [proj.meta.images] : []);
             const thumbSrc = thumbArray.length > 0 ? thumbArray[0] : (proj.meta.image || '/assets/placeholder-project.png');
             
@@ -129,12 +138,18 @@ export function ProjectsList({ projects }: { projects: any[] }) {
                   absolute inset-0 md:inset-[2.5px] rounded-[12px] md:rounded-[11.5px] overflow-hidden flex items-center justify-center transition-colors duration-300
                   ${isActive ? 'md:bg-black' : 'md:bg-transparent'}
                 `}>
-                  {/* Desktop Image */}
-                  <img 
-                    src={thumbSrc} 
-                    alt={proj.meta.title}
-                    className="hidden md:block w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
-                  />
+                  {/* Optimized Next.js Thumbnail Image */}
+                  <div className="hidden md:block relative w-full h-full">
+                    <Image 
+                      src={thumbSrc} 
+                      alt={proj.meta.title}
+                      fill
+                      sizes="(max-width: 768px) 60px, 160px"
+                      className="object-cover transition-transform duration-500 group-hover:scale-110"
+                      loading="lazy"
+                      quality={60}
+                    />
+                  </div>
                   {!isActive && <div className="hidden md:block absolute inset-0 bg-black/40 transition-opacity duration-300 group-hover:bg-black/20" />}
 
                   {/* The Number Badge */}
