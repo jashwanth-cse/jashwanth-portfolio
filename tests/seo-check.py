@@ -12,6 +12,14 @@ class Meta(HTMLParser):
   if tag=='title':self.in_title=False
  def handle_data(self,data):
   if self.in_title:self.title+=data
+class ReadableText(HTMLParser):
+ def __init__(self): super().__init__();self.skip=0;self.parts=[]
+ def handle_starttag(self,tag,attrs):
+  if tag in ('script','style','template'):self.skip+=1
+ def handle_endtag(self,tag):
+  if tag in ('script','style','template') and self.skip:self.skip-=1
+ def handle_data(self,data):
+  if not self.skip:self.parts.append(data)
 paths=[Path('out/index.html')]+sorted(Path('out/projects').glob('*.html'))
 for p in paths:
  m=Meta();m.feed(p.read_text(encoding='utf8'))
@@ -21,4 +29,8 @@ for p in paths:
 assert len(paths)==9,len(paths)
 assert 'Sitemap: https://jashh.me/sitemap.xml' in Path('out/robots.txt').read_text()
 assert Path('out/sitemap.xml').read_text().count('<loc>')==9
+homepage=ReadableText();homepage.feed(Path('out/index.html').read_text(encoding='utf8'))
+readable=' '.join(homepage.parts)
+for term in ('TrainWatch','DreamDestiny','EFIQ Solutions','AWS Certified Cloud Practitioner','Google Solution Challenge','Backend-focused'):
+ assert term in readable, f'{term} missing from crawlable homepage text'
 print('SEO checks passed: 9 canonical pages, sitemap, robots')

@@ -26,8 +26,8 @@ Checked on 8 December 2026 against the local static export. No deployment was ma
 
 | Profile | Performance | Accessibility | Best practices | SEO | LCP | Total blocking time | CLS | Transfer size |
 |---|---:|---:|---:|---:|---:|---:|---:|---:|
-| Mobile | 72 | 100 | 100 | 100 | 5.5 s | 30 ms | 0.002 | 795 KiB |
-| Desktop | 98 | 100 | 100 | 100 | 1.1 s | 0 ms | 0.005 | 795 KiB |
+| Mobile | 75 | 100 | 100 | 100 | 5.6 s | 40 ms | 0.002 | 823 KiB |
+| Desktop | 98 | 100 | 100 | 100 | 1.1 s | 0 ms | 0.004 | 823 KiB |
 
 The mobile LCP includes the intentionally visible sign-in intro and throttled device simulation. Before the badge change, the local mobile page transferred about 7 MB. Lighthouse scores are lab results from the local preview and can vary between runs.
 
@@ -37,6 +37,7 @@ The mobile LCP includes the intentionally visible sign-in intro and throttled de
 - [x] `sitemap.xml` still lists nine routes; `robots.txt` allows indexing and links to the sitemap.
 - [x] Existing project URL slugs remain unchanged.
 - [x] Unknown routes keep the themed permission screen and noindex metadata.
+- [x] The homepage export contains a visible document index with About, Skills, Projects, Experience, Hackathons, Certifications, Achievements, and Contact text. Search crawlers can read this content without opening interactive apps.
 
 ## Release
 
