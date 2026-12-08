@@ -128,3 +128,13 @@ html, body {
 @media (max-width:600px) { .os-desktop { padding-bottom:110px; }.os-topbar__hint { display:none; }.os-desktop__inner { padding:30px 20px 205px; }.os-welcome h1 { font-size:clamp(52px,14vw,84px); }.os-welcome h2 { font-size:23px; }.os-welcome>p:not(:first-child) { font-size:14px; }.os-icons { gap:12px; padding-bottom:12px; }.os-icon { font-size:11px; }.os-icon__tile { width:min(20vw,76px); border-radius:19px; }.os-preview { display:none; }.os-shelf { left:8px; right:8px; bottom:max(8px,env(safe-area-inset-bottom)); padding:11px 14px; border-radius:16px; }.os-shelf__social { gap:10px 14px; }.os-shelf__social a { font-size:10px; }.os-shelf>.os-clock { display:none; }.os-buddy { bottom:88px; right:8px; width:74px; }.os-buddy .android-bot { --bot-size:52px; }.os-buddy__speech { bottom:82px; width:190px; right:4px; }.os-project { grid-template-columns:1fr; padding:15px; }.os-project__visual { min-height:230px; }.os-about__top { grid-template-columns:1fr; }.os-portrait { grid-row:1; width:160px; height:160px; }.os-stack { grid-template-columns:repeat(2,1fr); }.os-form__row { grid-template-columns:1fr; }.os-window__body { padding-bottom:70px; } }
 @media (max-width:370px) { .os-stack { grid-template-columns:1fr; }.os-icon__tile { width:64px; }.os-shelf__social { gap:7px; } }
 @media (prefers-reduced-motion:reduce) { .jashos *, .jashos *::before, .jashos *::after { animation-duration:.01ms!important; animation-delay:0ms!important; transition-duration:.01ms!important; scroll-behavior:auto!important; }.os-window { clip-path:none; }.os-laptop__lid { transform:none; }.os-login { opacity:1; } }
+@media (max-width:600px) {
+  .os-desktop__inner { padding-bottom:18px; gap:24px; }
+  .os-welcome { padding-top:0; }
+  .os-welcome h1 { margin-bottom:4px; }
+  .os-welcome h2,.os-welcome>p:not(:first-child),.os-welcome__actions { display:none; }
+  .os-buddy { position:relative; right:auto; bottom:auto; width:88px; margin:4px 20px 24px auto; }
+  .os-buddy__speech { right:64px; bottom:28px; border-radius:13px 13px 3px 13px; }
+}
+.os-welcome h1 { font-size:clamp(56px,6vw,88px); }
+@media (max-width:600px) { .os-welcome h1 { font-size:clamp(52px,14vw,84px); } }
