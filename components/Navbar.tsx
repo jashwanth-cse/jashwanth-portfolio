@@ -1,17 +1,10 @@
 'use client';
 import Link from 'next/link';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { BiSolidMessageRoundedDots, BiSolidLayer } from 'react-icons/bi';
 
 export function Navbar() {
-  const [scrolled, setScrolled] = useState(false);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
-
-  useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 50);
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
 
   return (
     <header className="absolute top-0 inset-x-0 z-50 transition-all duration-300 bg-transparent py-4 md:py-8">

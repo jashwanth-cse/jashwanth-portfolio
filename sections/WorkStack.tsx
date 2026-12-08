@@ -6,7 +6,7 @@ import {
   SiNodedotjs, SiExpress, SiFirebase, SiFastapi, 
   SiDocker, SiGithubactions, 
   SiMysql, SiPostgresql, SiMongodb, 
-  SiGooglecloud, SiRailway, SiGithub, SiCplusplus, SiC, SiSelenium, SiPython, SiOpenjdk, SiApachemaven, SiGradle
+  SiGooglecloud, SiRailway, SiGithub, SiCplusplus, SiSelenium, SiPython, SiOpenjdk, SiApachemaven, SiGradle
 } from 'react-icons/si';
 import { FaAws, FaCss3Alt } from 'react-icons/fa';
 import { TbApi } from 'react-icons/tb';
