@@ -3,7 +3,15 @@ node_modules/
 coverage/
 .DS_Store
 *.log
+*.tsbuildinfo
 .env*
 !.env.example
-out
+out/
+reports/
+# Original source material supplied for portfolio projects.
+birthday/
+dd/
+trainwatch/
+reference/
+JASHWANTH J.pdf
 .firebase
