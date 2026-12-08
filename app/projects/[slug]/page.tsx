@@ -3,10 +3,21 @@ import { MDXRemote } from 'next-mdx-remote/rsc';
 import { Navbar } from '@/components/Navbar';
 import Link from 'next/link';
 import { ArrowLeft } from 'lucide-react';
+import type { Metadata } from 'next';
 
 export async function generateStaticParams() {
   const slugs = getProjectSlugs();
   return slugs.map((slug) => ({ slug: slug.replace(/\.mdx$/, '') }));
+}
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const { meta, content } = getProjectBySlug(slug);
+  return {
+    title: `${meta.title} | Jashwanth J`,
+    description: content.trim().replace(/\s+/g, ' '),
+    alternates: { canonical: `/projects/${slug}` },
+  };
 }
 
 export default async function ProjectPage({ params }: { params: Promise<{ slug: string }> }) {

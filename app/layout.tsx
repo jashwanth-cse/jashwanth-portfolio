@@ -7,8 +7,11 @@ const spaceGrotesk = Space_Grotesk({ subsets: ['latin'], variable: '--font-displ
 const playfair = Playfair_Display({ subsets: ['latin'], variable: '--font-serif', style: ['normal', 'italic'], display: 'swap' });
 
 export const metadata: Metadata = {
+  metadataBase: new URL('https://jashh.me'),
   title: 'Jashwanth | Full-Stack Cloud Engineer',
   description: 'Premium developer portfolio of Jashwanth, Full-Stack Cloud Engineer.',
+  alternates: { canonical: '/' },
+  robots: { index: true, follow: true },
 };
 
 export default function RootLayout({children}: {children: React.ReactNode}) {
