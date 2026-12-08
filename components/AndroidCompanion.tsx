@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { usePathname } from 'next/navigation';
 
-type Mood = 'idle' | 'moving' | 'hover' | 'click' | 'scroll-up' | 'scroll-down';
+type Mood = 'idle' | 'moving' | 'hover' | 'click' | 'scroll-up' | 'scroll-down' | 'exercise' | 'glow';
 
 export function Robot({ mood }: { mood: Mood }) {
   return (

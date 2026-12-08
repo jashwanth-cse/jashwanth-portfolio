@@ -12,7 +12,7 @@ This checklist maps the current portfolio content to its rendered location. Proj
 | Technologies I've Worked With heading, text, and seven technologies | Skills |
 | TrainWatch: website preview, four portrait app screenshots, berth and split-journey description, full verified stack, showcase and code links | Projects card and `/projects/trainwatch` |
 | DreamDestiny: itinerary image, two trip-rescue images, both product flows, full verified stack and code link | Projects card and `/projects/dreamdestiny` |
-| Gestify: SDK features, privacy and integration details, stack, npm and code links | Projects card and `/projects/gestify` |
+| Gestify: supplied npm screenshot, SDK features, privacy and integration details, stack, npm and code links | Projects card and `/projects/gestify` |
 | Navix AI: original two screenshots, description, caption, live and code links, stack | Projects card and `/projects/navix-ai` |
 | Ecommerce- Paint Store: original screenshot, description, captions, live and code links, stack | Projects card and `/projects/pskls-paints` |
 | Engal Sandhai: original two screenshots, description, captions, live link, stack | Projects card and `/projects/engal-sandhai` |
@@ -28,7 +28,7 @@ This checklist maps the current portfolio content to its rendered location. Proj
 | Latest supplied resume PDF | Resume viewer and `/resume.pdf` download |
 | Contact email, LinkedIn, phone, message form and original validation and Web3Forms logic | Contact |
 | GitHub, LinkedIn, Instagram, email | Taskbar action center; direct profile or mail link within each panel |
-| GitHub and LeetCode public activity | Desktop home, fetched live from public endpoints |
+| GitHub and LeetCode public activity and earned badges | Desktop home; activity and LeetCode badges fetched live, GitHub badges verified from the public profile |
 | Original homepage metadata and canonical, robots and sitemap | `app/layout.tsx`, `app/robots.ts`, `app/sitemap.ts` |
 | Eight existing and new indexed project URLs | Static HTML routes, canonical metadata and sitemap |
 

@@ -16,14 +16,20 @@ import { ActivityHeatmaps } from './ActivityHeatmaps';
 type Project = { slug: string; meta: { title: string; date?: string; tech?: string[]; image?: string; images?: string[]; gallery?: { title: string; images: string[] }[]; imageMode?: string; liveLink?: string; githubLink?: string; caption1?: string; caption2?: string }; content: string };
 type AppId = 'about' | 'skills' | 'projects' | 'experience' | 'hackathons' | 'certifications' | 'achievements' | 'resume' | 'contact';
 const apps = [
-  { id: 'skills', label: 'Skills', icon: Layers3, preview: ['My Skills', 'Work Stack'] },
-  { id: 'projects', label: 'Projects', icon: FolderKanban, preview: ['TrainWatch', 'DreamDestiny', 'Gestify', 'Navix AI', 'Ecommerce', 'Engal Sandhai', 'A/V Processing Platform', 'Birthday Platform'] },
+  { id: 'skills', label: 'Skills', icon: Layers3, preview: portfolio.hoverPreviews.skills },
+  { id: 'projects', label: 'Projects', icon: FolderKanban, preview: ['8 projects · TrainWatch, DreamDestiny, Gestify + more'] },
   { id: 'experience', label: 'Experience', icon: BriefcaseBusiness, preview: ['EFIQ Solutions', 'Better Tomorrow'] },
   { id: 'hackathons', label: 'Hackathons', icon: Trophy, preview: ['Google Solution Challenge 2026 – Build with AI', 'DEVTrails Hackathon – Guidewire'] },
   { id: 'certifications', label: 'Certifications', icon: Award, preview: ['AWS', 'Oracle OCI', 'NPTEL', 'Linguaskill'] },
-  { id: 'achievements', label: 'Achievements', icon: Medal, preview: ['Google Solution Challenge 2026 – Build with AI', 'DEVTrails Hackathon – Guidewire', 'Elite + Silver Certification in NPTEL'] },
-  { id: 'resume', label: 'Resume', icon: FileText, preview: ['resume.pdf'] },
-  { id: 'contact', label: 'Contact', icon: Mail, preview: ['Email', 'LinkedIn', 'Phone', 'Message form'] },
+  { id: 'achievements', label: 'Achievements', icon: Medal, preview: portfolio.hoverPreviews.achievements },
+  { id: 'resume', label: 'Resume', icon: FileText, preview: [] },
+  { id: 'contact', label: 'Contact', icon: Mail, preview: [] },
+] as const;
+const taskbarItems = [
+  { name: 'GitHub', icon: Github, detail: '@jashwanth-cse' },
+  { name: 'LinkedIn', icon: Linkedin, detail: 'Jashwanth J' },
+  { name: 'Instagram', icon: Instagram, detail: '@jashwanth__26' },
+  { name: 'Email', icon: Mail, detail: portfolio.contact.email },
 ] as const;
 const projectImages = (project: Project) => project.meta.images?.length ? project.meta.images : project.meta.image ? [project.meta.image] : [];
 
@@ -64,16 +70,16 @@ function WindowContent({ id, projects, onNavigate }: { id: AppId; projects: Proj
 }
 
 function Buddy({ active }: { active: boolean }) {
-  const [mood, setMood] = useState<'idle' | 'hover' | 'click' | 'scroll-up' | 'scroll-down'>('idle');
+  const [mood, setMood] = useState<'idle' | 'hover' | 'click' | 'exercise' | 'glow'>('idle');
   const [message, setMessage] = useState('');
   const action = useRef(0);
   const timeout = useRef<ReturnType<typeof setTimeout> | null>(null);
   const perform = useCallback((index: number) => {
     const moves = [
       { mood: 'hover', text: 'Hi! Welcome to Jashwanth\'s portfolio.' },
-      { mood: 'click', text: 'Check out my projects!' },
-      { mood: 'scroll-up', text: 'Hackathons are this way!' },
-      { mood: 'scroll-down', text: 'Tap any icon to explore.' },
+      { mood: 'exercise', text: '' },
+      { mood: 'glow', text: '' },
+      { mood: 'click', text: '' },
     ] as const;
     const move = moves[index % moves.length];
     setMood(move.mood); setMessage(move.text);
@@ -109,6 +115,7 @@ export function JashOS({ projects }: { projects: Project[] }) {
   const windowRef = useRef<HTMLDivElement | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const app = active === 'about' ? { label: 'About' } : apps.find(item => item.id === active);
+  const previewApp = apps.find(item => item.id === preview);
   const introText = portfolio.heroBio;
   useEffect(() => {
     if (actionCenter !== 'GitHub' || githubStats) return;
@@ -125,7 +132,9 @@ export function JashOS({ projects }: { projects: Project[] }) {
   }, [intro, introText, reduceMotion]);
   useEffect(() => {
     if (typed < 1 || typed >= introText.length || intro !== 'boot') return;
-    const timer = setTimeout(() => setTyped(value => value + 1), 13);
+    const lastCharacter = introText[typed - 1];
+    const delay = lastCharacter === '.' ? 360 : lastCharacter === ',' ? 180 : 48;
+    const timer = setTimeout(() => setTyped(value => value + 1), delay);
     return () => clearTimeout(timer);
   }, [typed, intro, introText.length]);
   useEffect(() => {
@@ -185,22 +194,22 @@ export function JashOS({ projects }: { projects: Project[] }) {
     if (icon) icon.click();
   };
   return <div className={`jashos ${intro !== 'done' ? 'jashos--intro' : ''}`}>
-    <main className="os-desktop" id="desktop" aria-label="JashOS desktop" inert={intro !== 'done' || Boolean(active)}>
+    <main className="os-desktop" id="desktop" aria-label="Portfolio desktop" inert={intro !== 'done' || Boolean(active)}>
 
-      <div className="os-desktop__inner"><div className="os-welcome"><p className="os-welcome__eyebrow">JashOS / portfolio</p><h1>{portfolio.name}</h1><h2>{portfolio.headline}</h2><ActivityHeatmaps /></div>
-        <nav className="os-icons" aria-label="Portfolio apps">{apps.map(item => <div className="os-icon-wrap" key={item.id}><button data-app={item.id} className={`os-icon ${hopping === item.id ? 'os-icon--hop' : ''}`} onClick={event => open(item.id, event)} onPointerEnter={event => { if (event.pointerType === 'mouse') setPreview(item.id); }} onPointerLeave={() => setPreview(null)} onFocus={() => setPreview(item.id)} onBlur={() => setPreview(null)} aria-label={`Open ${item.label}`}><span className="os-icon__tile"><item.icon aria-hidden="true" strokeWidth={1.6} /></span><span>{item.label}</span></button>{preview === item.id && <div className="os-preview" role="status"><strong>{item.label}</strong><ul>{item.preview.map(text => <li key={text}>{text}</li>)}</ul></div>}</div>)}</nav>
+      <div className="os-desktop__inner"><div className="os-welcome"><p className="os-welcome__eyebrow">PORTFOLIO / DESKTOP</p><h1>{portfolio.name}</h1><h2>{portfolio.headline}</h2><ActivityHeatmaps /></div>
+        <nav className="os-icons" aria-label="Portfolio apps">{apps.map(item => <div className="os-icon-wrap" key={item.id}><button data-app={item.id} className={`os-icon ${hopping === item.id ? 'os-icon--hop' : ''}`} onClick={event => open(item.id, event)} onPointerEnter={event => { if (event.pointerType === 'mouse') setPreview(item.id); }} onPointerLeave={() => setPreview(null)} onFocus={() => setPreview(item.id)} onBlur={() => setPreview(null)} aria-label={`Open ${item.label}`}><span className="os-icon__tile"><item.icon aria-hidden="true" strokeWidth={1.6} /></span><span>{item.label}</span></button></div>)}{previewApp && previewApp.preview.length > 0 && <div className={`os-preview os-preview--${previewApp.id}`} role="status"><strong>{previewApp.label}</strong><ul>{previewApp.preview.map(text => <li key={text}>{text}</li>)}</ul></div>}</nav>
       </div>
-      <footer className="os-shelf"><button className="os-shelf__about" data-app="about" onClick={event => open('about', event)} aria-label="Open About"><UserRound size={19} strokeWidth={1.6} /> About</button><div className="os-shelf__social">{([ ['GitHub', Github], ['LinkedIn', Linkedin], ['Instagram', Instagram], ['Email', Mail] ] as const).map(([name, Icon]) => <button key={name} aria-label={`Open ${name} action center`} onClick={() => setActionCenter(value => value === name ? null : name)}><Icon size={20} strokeWidth={1.6} /></button>)}</div><span className="os-clock">{clock}</span></footer>
+      <footer className="os-shelf"><div className="os-shelf__item os-shelf__item--about"><button className="os-shelf__about" data-app="about" onClick={event => open('about', event)} aria-label="Open About"><UserRound size={18} strokeWidth={1.6} /> About</button><div className="os-shelf__tooltip os-shelf__tooltip--account"><Image src={myPic} alt="" width={40} height={40} /><span><strong>{portfolio.name}</strong><small>{portfolio.role}</small></span></div></div><div className="os-shelf__social">{taskbarItems.map(({ name, icon: Icon, detail }) => <div className="os-shelf__item" key={name}><button aria-label={`Open ${name} action center`} onClick={() => setActionCenter(value => value === name ? null : name)}><Icon size={17} strokeWidth={1.6} /></button><div className="os-shelf__tooltip"><Icon size={18} strokeWidth={1.5} /><span><strong>{name}</strong><small>{detail}</small></span></div></div>)}</div><span className="os-clock">{clock}</span></footer>
       <Buddy active={intro === 'done' && !active} />
 
     </main>
-    <AnimatePresence>{intro !== 'done' && <motion.section className="os-boot" aria-label="JashOS introduction" initial={false} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .55 }}><button className="os-skip" onClick={() => setIntro('done')}>Skip intro</button><div className={`os-laptop ${intro === 'zoom' ? 'os-laptop--zoom' : ''}`}><div className="os-laptop__lid"><div className="os-laptop__screen"><div className="os-login"><Image src={myPic} alt="Jashwanth portrait" width={88} height={88} priority className="os-login__avatar" /><p className="os-login__name">{portfolio.name}</p><p className="os-login__typing">{introText.slice(0, typed)}<span aria-hidden="true">▍</span></p>{signingIn && <p className="os-login__signing"><LoaderCircle size={17} className="os-spinner" /> Signing you in…</p>}</div></div></div><div className="os-laptop__base" /></div></motion.section>}</AnimatePresence>
+    <AnimatePresence>{intro !== 'done' && <motion.section className="os-boot" aria-label="Portfolio introduction" initial={false} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .55 }}><button className="os-skip" onClick={() => setIntro('done')}>Skip intro</button><div className={`os-laptop ${intro === 'zoom' ? 'os-laptop--zoom' : ''}`}><div className="os-laptop__lid"><div className="os-laptop__screen"><div className="os-login"><Image src={myPic} alt="Jashwanth portrait" width={88} height={88} priority className="os-login__avatar" /><p className="os-login__name">{portfolio.name}</p><p className="os-login__typing">{introText.slice(0, typed)}<span aria-hidden="true">▍</span></p>{signingIn && <p className="os-login__signing"><LoaderCircle size={17} className="os-spinner" /> Signing you in…</p>}</div></div></div><div className="os-laptop__base" /></div></motion.section>}</AnimatePresence>
     <div ref={windowRef} className={`os-window ${active ? 'os-window--open' : ''}`} style={{ '--reveal-x': origin.x, '--reveal-y': origin.y } as React.CSSProperties} role={active ? 'dialog' : undefined} aria-modal={active ? true : undefined} aria-label={app?.label} inert={!active}>
-      <div className="os-window__top"><span className="os-window__title">JashOS / {app?.label}</span><button ref={closeButton} className="os-window__close" onClick={close} aria-label={`Close ${app?.label ?? 'window'}`}><X size={18} /> Close</button></div>
+      <div className="os-window__top"><span className="os-window__title">Portfolio / {app?.label}</span><button ref={closeButton} className="os-window__close" onClick={close} aria-label={`Close ${app?.label ?? 'window'}`}><X size={18} /> Close</button></div>
       <div className="os-window__body">{([{ id: 'about', label: 'About' }, ...apps] as { id: AppId; label: string }[]).map(item => <section key={item.id} id={item.id} className="os-panel" hidden={active !== item.id} aria-labelledby={`${item.id}-title`}><h2 id={`${item.id}-title`}>{item.label === 'About' ? 'Jashwanth J' : item.label === 'Skills' ? 'My Skills' : item.label}</h2><WindowContent id={item.id} projects={projects} onNavigate={setActive} /></section>)}</div>
 
     </div>
-    {actionCenter && <div className="os-action-backdrop" onClick={() => setActionCenter(null)}><aside className="os-action-center" onClick={event => event.stopPropagation()} role="dialog" aria-label={`${actionCenter} profile`}><button className="os-action-center__close" onClick={() => setActionCenter(null)} aria-label="Close action center"><X size={18} /></button><p>JashOS / connected profile</p><h2>{actionCenter}</h2><div className="os-action-center__profile"><Image src={myPic} alt="" width={52} height={52} /><div><strong>Jashwanth J</strong><span>{actionCenter === 'Email' ? portfolio.contact.email : actionCenter === 'GitHub' ? '@jashwanth-cse' : actionCenter === 'LinkedIn' ? 'Jashwanth J · Full-Stack Cloud Engineer' : '@jashwanth__26'}</span></div></div>{actionCenter === 'GitHub' && githubStats && <div className="os-action-center__stats"><span><strong>{githubStats.public_repos}</strong> public repositories</span><span><strong>{githubStats.followers}</strong> followers</span>{githubStats.bio && <p>{githubStats.bio}</p>}</div>}<a href={actionCenter === 'Email' ? `mailto:${portfolio.contact.email}` : portfolio.socials.find(item => item.name === actionCenter)?.href ?? '#'} target={actionCenter === 'Email' ? undefined : '_blank'} rel="noopener noreferrer">{actionCenter === 'Email' ? 'Compose email' : `Open ${actionCenter} profile`} <ArrowUpRight size={16} /></a></aside></div>}
+    {actionCenter && <div className="os-action-backdrop" onClick={() => setActionCenter(null)}><aside className="os-action-center" onClick={event => event.stopPropagation()} role="dialog" aria-label={`${actionCenter} profile`}><button className="os-action-center__close" onClick={() => setActionCenter(null)} aria-label="Close action center"><X size={18} /></button><p>Connected profile</p><h2>{actionCenter}</h2><div className="os-action-center__profile"><Image src={myPic} alt="" width={52} height={52} /><div><strong>Jashwanth J</strong><span>{actionCenter === 'Email' ? portfolio.contact.email : actionCenter === 'GitHub' ? '@jashwanth-cse' : actionCenter === 'LinkedIn' ? 'Jashwanth J · Full-Stack Cloud Engineer' : '@jashwanth__26'}</span></div></div>{actionCenter === 'GitHub' && githubStats && <div className="os-action-center__stats"><span><strong>{githubStats.public_repos}</strong> public repositories</span><span><strong>{githubStats.followers}</strong> followers</span>{githubStats.bio && <p>{githubStats.bio}</p>}</div>}<a href={actionCenter === 'Email' ? `mailto:${portfolio.contact.email}` : portfolio.socials.find(item => item.name === actionCenter)?.href ?? '#'} target={actionCenter === 'Email' ? undefined : '_blank'} rel="noopener noreferrer">{actionCenter === 'Email' ? 'Compose email' : `Open ${actionCenter} profile`} <ArrowUpRight size={16} /></a></aside></div>}
     {pointer.visible && <span className={`os-cursor ${pointer.hover ? 'os-cursor--hover' : ''}`} style={{ left: pointer.x, top: pointer.y }} aria-hidden="true" />}
     {ripples.map(ripple => <span key={ripple.id} className="os-ripple" style={{ left: ripple.x, top: ripple.y }} aria-hidden="true" />)}
   </div>;

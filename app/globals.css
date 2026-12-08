@@ -179,3 +179,46 @@ html, body {
 .os-activity>p,.os-activity__header span{font-size:12px}.os-icon{font-size:12px}.os-login__typing{font-size:clamp(12px,1.35vw,17px)}.os-laptop__lid{animation-duration:1s}.os-login{animation-delay:1.05s}@media(max-width:600px){.os-login__avatar{width:58px;height:58px}.os-login__typing{font-size:12px;min-height:90px}.os-login__name{font-size:17px!important}.os-icon{font-size:12px}.os-shelf__about{font-size:0}}
 @media(max-width:600px){.os-login p.os-login__typing{font-size:12px!important;line-height:1.5!important}}
 .os-action-center__stats{display:flex;flex-wrap:wrap;gap:9px;margin-top:13px}.os-action-center__stats span{padding:8px 10px;border:1px solid #ffffff29;border-radius:10px;color:#ddd0e4;font-size:12px}.os-action-center__stats strong{color:#f9a8d4}.os-action-center__stats p{width:100%;font-size:13px;color:#d8c8e1;line-height:1.5}
+
+/* Refined hover feedback and mascot reactions */
+.os-buddy .android-bot--click{animation:bot-float 2.3s ease-in-out infinite}
+.os-buddy .android-bot--exercise .android-bot__arm--left{animation:bot-arm-exercise-left .55s ease-in-out infinite alternate}
+.os-buddy .android-bot--exercise .android-bot__arm--right{animation:bot-arm-exercise-right .55s ease-in-out infinite alternate-reverse}
+.os-buddy .android-bot--glow .android-bot__antenna{animation:bot-antenna-neon .8s ease-in-out infinite alternate;border-color:#fff5f9;background:#ffb3f3;box-shadow:0 0 8px #ff79df,0 0 17px #f44ada,0 0 28px #c770ff,inset 0 0 5px #fff}
+.os-buddy .android-bot--glow .android-bot__halo{opacity:.42;background:#ef63ea}
+@keyframes bot-arm-exercise-left{from{transform:rotate(9deg)}to{transform:rotate(82deg)}}
+@keyframes bot-arm-exercise-right{from{transform:rotate(-9deg)}to{transform:rotate(-82deg)}}
+@keyframes bot-antenna-neon{to{filter:brightness(1.7);box-shadow:0 0 12px #fff,0 0 25px #fa55d4,0 0 38px #9d4edd}}
+.os-desktop:has(.os-icons .os-icon:is(:hover,:focus-visible)) .os-buddy__speech,.os-desktop:has(.os-shelf button:is(:hover,:focus-visible)) .os-buddy__speech{opacity:0!important;visibility:hidden}
+.os-preview{width:min(270px,calc(100vw - 24px));padding:13px 15px;animation:os-preview-in .2s ease-out both}
+.os-preview--skills{width:min(310px,calc(100vw - 24px))}
+.os-preview--skills ul{list-style:none;padding:0;margin-top:10px;display:grid;gap:7px}
+.os-preview--skills li{border:1px solid #ffffff1d;border-radius:7px;background:#ffffff0b;padding:7px 9px;font-size:12px;line-height:1.3}
+.os-preview--achievements ul{list-style:none;padding:0;margin-top:10px;display:grid;gap:7px}
+.os-preview--achievements li{border-left:2px solid #ec4899;padding-left:9px;font-size:12px;line-height:1.35}
+.os-icon-wrap:nth-child(3n+1) .os-preview{left:0;transform:none}
+.os-icon-wrap:nth-child(3n) .os-preview{left:auto;right:0;transform:none}
+@keyframes os-preview-in{from{opacity:0;translate:0 7px;scale:.96}to{opacity:1;translate:0 0;scale:1}}
+.os-shelf__item{position:relative;display:grid;place-items:center}
+.os-shelf__about,.os-shelf__social button{min-width:36px;min-height:36px}
+.os-shelf__social button{padding:7px}
+.os-shelf__tooltip{position:absolute;left:50%;bottom:calc(100% + 13px);display:flex;align-items:center;gap:9px;width:max-content;max-width:min(225px,calc(100vw - 20px));padding:10px 12px;border:1px solid #e99ff879;border-radius:12px;background:#26172ff2;color:#fff;box-shadow:0 10px 32px #000a;opacity:0;pointer-events:none;transform:translate(-50%,7px) scale(.92);transition:opacity .2s,transform .2s;z-index:9}
+.os-shelf__item:is(:hover,:focus-within) .os-shelf__tooltip{opacity:1;transform:translate(-50%,0) scale(1)}
+.os-shelf__tooltip>svg{flex:none;color:#eeb6f7}
+.os-shelf__tooltip span{display:grid;gap:2px;min-width:0}
+.os-shelf__tooltip strong{font:700 12px var(--font-display),sans-serif;white-space:nowrap}
+.os-shelf__tooltip small{color:#cdb8d8;font:500 11px var(--font-display),sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.os-shelf__tooltip--account{left:0;min-width:225px;transform:translateY(7px) scale(.92)}
+.os-shelf__item--about:is(:hover,:focus-within) .os-shelf__tooltip--account{transform:translateY(0) scale(1)}
+.os-shelf__tooltip--account img{flex:none;width:40px;height:40px;border-radius:50%;object-fit:cover;border:1px solid #f2b6f4}
+@media(max-width:600px){.os-shelf__social button{min-width:32px;min-height:32px}.os-shelf__tooltip{max-width:calc(100vw - 18px)}.os-shelf__tooltip--account{min-width:205px}}
+@media(prefers-reduced-motion:reduce){.os-buddy .android-bot--click,.os-buddy .android-bot--exercise .android-bot__arm,.os-buddy .android-bot--glow .android-bot__antenna{animation:none}.os-shelf__tooltip,.os-preview{animation:none;transition:none}}
+.os-activity__badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:13px;padding-top:13px;border-top:1px solid #ffffff21}
+.os-activity__badges a{display:flex;align-items:center;gap:7px;min-width:0;min-height:42px;padding:5px 7px;border:1px solid #ffffff23;border-radius:10px;background:#ffffff0a;color:#f2e5f6;text-decoration:none;transition:background .2s,transform .2s}
+.os-activity__badges a:hover,.os-activity__badges a:focus-visible{background:#a855f72a;transform:translateY(-2px)}
+.os-activity__badges img{flex:none;width:30px;height:30px;object-fit:contain}
+.os-activity__badges span{font:600 11px/1.25 var(--font-display),sans-serif}
+.os-activity__badges-link{grid-column:1/-1;justify-content:center;font-size:12px}
+@media(prefers-reduced-motion:reduce){.os-activity__badges a:hover{transform:none}}
+.os-buddy .android-bot--click,.os-buddy .android-bot--exercise{animation:none}
+.os-icons>.os-preview{position:relative;grid-column:1/-1;top:auto;left:auto;right:auto;width:100%;transform:none;margin-top:6px;background:#1b1125;border-color:#f9a8d477;box-shadow:0 18px 35px #000b;pointer-events:none}.os-icons>.os-preview--skills{width:100%}.os-icons>.os-preview ul{margin-bottom:0}
