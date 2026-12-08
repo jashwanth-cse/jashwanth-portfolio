@@ -8,7 +8,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: 'https://jashh.me/', changeFrequency: 'monthly', priority: 1 },
     ...getAllProjects().map(project => ({
       url: `https://jashh.me/projects/${project.slug}`,
-      lastModified: new Date(project.meta.date),
+      ...(project.meta.date ? { lastModified: new Date(project.meta.date) } : {}),
       changeFrequency: 'monthly' as const,
       priority: 0.7,
     })),

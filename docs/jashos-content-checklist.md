@@ -1,36 +1,35 @@
 # JashOS content and SEO checklist
 
-This checklist maps the pre-redesign inventory to its JashOS destination. The authoritative copy is in `content/portfolio.ts` and the project MDX files; the client UI is in `components/JashOS.tsx` and `components/JashOSContactForm.tsx`.
+This checklist maps the current portfolio content to its rendered location. Project content and order live in `content/projects/*.mdx`; biography, stack, experience, hackathons, and certifications live in `content/portfolio.ts`. The OS views are in `components/JashOS.tsx`.
 
-| Inventory item | JashOS destination | Source |
-|---|---|---|
-| `hello world`, name, hero headline, hero bio, See Projects, Resume | Desktop welcome; full copy and portrait in About window | `content/portfolio.ts`, `assets/my_pic.webp`, `public/resume.pdf` |
-| About approach, full biography, X, GitHub, LinkedIn, Instagram | About window; socials also in shelf | `content/portfolio.ts` |
-| B.E Computer Science & Engineering; Sri Eshwar; period and CGPA | About → Education | `content/portfolio.ts` |
-| HSC; Chinmaya Vidyalaya; period and score | About → Education | `content/portfolio.ts` |
-| SSLC; Chinmaya Vidyalaya; period and score | About → Education | `content/portfolio.ts` |
-| My Skills heading, approach line, two full paragraphs | Skills window | `content/portfolio.ts` |
-| Frontend: JavaScript, Next.js, React.js, HTML, React Native, CSS, Tailwind CSS | Skills → Frontend | `content/portfolio.ts` |
-| Backend: Node.js, Express.js, Firebase, REST APIs, FastAPI | Skills → Backend | `content/portfolio.ts` |
-| DevOps: Docker, CI/CD | Skills → DevOps | `content/portfolio.ts` |
-| Databases: MySQL, PostgreSQL, MongoDB, Firestore | Skills → Databases | `content/portfolio.ts` |
-| Cloud: AWS, GCP, Railway | Skills → Cloud | `content/portfolio.ts` |
-| Other: Github, C++/C, Selenium | Skills → Other | `content/portfolio.ts` |
-| Technologies I've Worked With heading, sentence, seven named technologies | Skills window | `content/portfolio.ts` |
-| Navix AI: title, caption, full description, two screenshots, live and code links | Projects window; `/projects/navix-ai` remains | `content/projects/navix-ai.mdx`, `public/assets/navix1.webp`, `navix2.webp` |
-| Ecommerce- Paint Store: title, two captions, full description, screenshot, tech, live and code links | Projects window; `/projects/pskls-paints` remains | `content/projects/pskls-paints.mdx`, `public/assets/pskls.webp` |
-| A/V Processing Platform: title, two captions, full description, two screenshots, live and code links | Projects window; `/projects/av-utility` remains | `content/projects/av-utility.mdx`, `public/assets/av1.webp`, `av2.webp` |
-| Engal Sandhai: title, two captions, full description, two screenshots, tech and live link | Projects window; `/projects/engal-sandhai` remains | `content/projects/engal-sandhai.mdx`, `public/assets/es1.webp`, `es2.webp` |
-| EFIQ Solutions: role, company, period, full description, EFIQ Shops link | Experience window | `content/portfolio.ts` |
-| Google Solution Challenge 2026 – Build with AI: title, Hosted by Google, badge, period, full NavixAI description | Hackathons and Achievements windows | `content/portfolio.ts` |
-| DEVTrails Hackathon – Guidewire: title, badge, period, full SteadyPocket description | Hackathons and Achievements windows | `content/portfolio.ts` |
-| NPTEL Elite + Silver: title, Internet of Things subtitle, period, full description | Certifications and Achievements windows | `content/portfolio.ts` |
-| Existing resume PDF | Resume window and direct `/resume.pdf` link | `public/resume.pdf` |
-| Contact heading, open-to-work paragraph, email, LinkedIn, phone | Contact window; email also in shelf | `content/portfolio.ts` |
-| Name, email and message fields; placeholders; Interested In Hiring! template; Clear Message; validation and success/error messages; Web3Forms submit | Contact window | `content/portfolio.ts`, `components/JashOSContactForm.tsx` |
-| Crafted By, Crafted Using, Proudly Hosted on Firebase | Desktop shelf and window footer | `content/portfolio.ts` |
-| Current homepage title and description | Root metadata, unchanged | `app/layout.tsx` |
-| All four indexed project routes | Static export, sitemap, project canonical metadata | `app/projects/[slug]/page.tsx`, `app/sitemap.ts` |
+| Inventory item | Location |
+|---|---|
+| Portrait, name, original hero bio sentence | Automatic laptop boot; portrait and hero bio also in About |
+| Name, original headline | Desktop home; name once in About window header |
+| Backend-focused professional summary supplied by Jashwanth | About |
+| About approach, original biography, three education entries with periods, institutions, scores | About |
+| Skills approach, two paragraphs, six hoverable work-stack categories, all original skills, and Python, Java, Maven, and Gradle from the supplied summary | Skills |
+| Technologies I've Worked With heading, text, and seven technologies | Skills |
+| TrainWatch: website preview, four portrait app screenshots, berth and split-journey description, full verified stack, showcase and code links | Projects card and `/projects/trainwatch` |
+| DreamDestiny: itinerary image, two trip-rescue images, both product flows, full verified stack and code link | Projects card and `/projects/dreamdestiny` |
+| Gestify: SDK features, privacy and integration details, stack, npm and code links | Projects card and `/projects/gestify` |
+| Navix AI: original two screenshots, description, caption, live and code links, stack | Projects card and `/projects/navix-ai` |
+| Ecommerce- Paint Store: original screenshot, description, captions, live and code links, stack | Projects card and `/projects/pskls-paints` |
+| Engal Sandhai: original two screenshots, description, captions, live link, stack | Projects card and `/projects/engal-sandhai` |
+| A/V Processing Platform: original two screenshots, description, captions, live and code links, full stack and internship context | Projects card and `/projects/av-utility` |
+| Cinematic Birthday Experience Platform: two images, admin and user flows, features, stack and live link | Projects card and `/projects/birthday-platform` |
+| EFIQ Solutions internship and EFIQ Shops link | Experience, first entry |
+| Better Tomorrow MERN internship, 1–19 December 2025, second year, capstone link | Experience, second entry |
+| Google Solution Challenge and DEVTrails original badges, periods and descriptions | Hackathons and Achievements |
+| GDG Praxis 2.0 top 20 finalist, IIT Madras road safety, VIT Chennai Prompt-a-thon, CIT NEOVERSE | Hackathons |
+| AWS Certified Cloud Practitioner; Oracle OCI Foundations Associate; Linguaskill Business B2-170 | Certifications |
+| NPTEL Design Thinking, IoT and Organizational Behaviour, all Elite + Silver | Certifications; original IoT achievement also in Achievements |
+| Udemy Mastering DS using C & C++; LinkedIn Learning Using Python for Automation | Certifications |
+| Latest supplied resume PDF | Resume viewer and `/resume.pdf` download |
+| Contact email, LinkedIn, phone, message form and original validation and Web3Forms logic | Contact |
+| GitHub, LinkedIn, Instagram, email | Taskbar action center; direct profile or mail link within each panel |
+| GitHub and LeetCode public activity | Desktop home, fetched live from public endpoints |
+| Original homepage metadata and canonical, robots and sitemap | `app/layout.tsx`, `app/robots.ts`, `app/sitemap.ts` |
+| Eight existing and new indexed project URLs | Static HTML routes, canonical metadata and sitemap |
 
-No Google or Chrome logo appears in the JashOS interface. “Hosted by Google” remains as the existing text.
-
+Intentional removals requested: “hello world”, “Proudly Hosted on Firebase”, the old footer credit line, desktop top bar, home CTA buttons, and the duplicate Engal Sandhai entry. The original bio remains in About and the boot intro. No deployment was performed.

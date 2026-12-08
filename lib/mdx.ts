@@ -14,13 +14,14 @@ export function getProjectBySlug(slug: string) {
   const fullPath = path.join(projectsDirectory, `${realSlug}.mdx`);
   const fileContents = fs.readFileSync(fullPath, 'utf8');
   const { data, content } = matter(fileContents);
-  
-  return { 
-    slug: realSlug, 
-    meta: data as { 
-      title: string; 
-      description: string; 
-      date: string; 
+
+  return {
+    slug: realSlug,
+    meta: data as {
+      title: string;
+      description: string;
+      date?: string;
+      order?: number;
       tech: string[];
       image?: string;
       images?: string[];
@@ -28,14 +29,16 @@ export function getProjectBySlug(slug: string) {
       githubLink?: string;
       caption1?: string;
       caption2?: string;
-    }, 
-    content 
+      gallery?: { title: string; images: string[] }[];
+      imageMode?: 'portrait' | 'landscape';
+    },
+    content
   };
 }
 
 export function getAllProjects() {
   const slugs = getProjectSlugs();
   const projects = slugs.map((slug) => getProjectBySlug(slug))
-    .sort((a, b) => (new Date(b.meta.date).getTime() - new Date(a.meta.date).getTime()));
+    .sort((a, b) => (a.meta.order ?? 99) - (b.meta.order ?? 99));
   return projects;
 }
