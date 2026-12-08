@@ -9,13 +9,7 @@ const ContactLogo = () => (
   </svg>
 );
 
-const FirebaseLogo = () => (
-  <svg viewBox="0 0 24 24" width="20" height="20" xmlns="http://www.w3.org/2000/svg">
-    <path d="M3.89 15.672L6.855 9.94c.2-.39.73-.39.93 0l1.835 3.515 2.5-7.75c.15-.46.8-.46.95 0l4.57 14.15-5.325 2.99c-.43.24-.95.24-1.38 0L3.89 15.672z" fill="#FFA000"/>
-    <path d="M11.62 15.705l-1.835-3.515-2.965 5.73 4.8 2.68z" fill="#F57C00"/>
-    <path d="M15.02 5.705l4.57 14.15-8.56 4.8-4.175-2.345 8.165-16.605z" fill="#FFCA28"/>
-  </svg>
-);
+
 
 export function Contact() {
   const [name, setName] = useState('');
@@ -232,11 +226,7 @@ export function Contact() {
             </div>
           </div>
           
-          <div className="flex items-center gap-2.5 px-4 py-2.5 rounded-[12px] bg-white/[0.03] border border-white/10 shadow-sm transition-colors hover:bg-white/[0.06]">
-            <span className="text-white/80 text-[14px] font-medium">Proudly Hosted on</span>
-            <FirebaseLogo />
-            <span className="text-white font-bold tracking-wide">Firebase</span>
-          </div>
+
         </div>
       </div>
     </section>

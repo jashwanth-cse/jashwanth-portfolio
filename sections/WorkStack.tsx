@@ -1,50 +1,21 @@
 'use client';
 import { useState } from 'react';
+import { workStack } from '@/content/portfolio';
 import { 
   SiJavascript, SiNextdotjs, SiReact, SiHtml5, SiTailwindcss, 
   SiNodedotjs, SiExpress, SiFirebase, SiFastapi, 
   SiDocker, SiGithubactions, 
   SiMysql, SiPostgresql, SiMongodb, 
-  SiGooglecloud, SiRailway, SiGithub, SiCplusplus, SiC, SiSelenium 
+  SiGooglecloud, SiRailway, SiGithub, SiCplusplus, SiC, SiSelenium, SiPython, SiOpenjdk, SiApachemaven, SiGradle
 } from 'react-icons/si';
 import { FaAws, FaCss3Alt } from 'react-icons/fa';
 import { TbApi } from 'react-icons/tb';
 
-type Category = 'Frontend' | 'Backend' | 'DevOps' | 'Databases' | 'Cloud' | 'Other';
-
-const CATEGORIES: Category[] = ['Frontend', 'Backend', 'DevOps', 'Databases', 'Cloud', 'Other'];
-
-const SKILLS = [
-  { name: 'JavaScript', category: 'Frontend', Icon: SiJavascript, color: '#F7DF1E' },
-  { name: 'Next.js', category: 'Frontend', Icon: SiNextdotjs, color: '#ffffff' },
-  { name: 'React.js', category: 'Frontend', Icon: SiReact, color: '#61DAFB' },
-  { name: 'HTML', category: 'Frontend', Icon: SiHtml5, color: '#E34F26' },
-  { name: 'React Native', category: 'Frontend', Icon: SiReact, color: '#61DAFB' },
-  { name: 'CSS', category: 'Frontend', Icon: FaCss3Alt, color: '#1572B6' },
-  { name: 'Tailwind CSS', category: 'Frontend', Icon: SiTailwindcss, color: '#06B6D4' },
-
-  { name: 'Node.js', category: 'Backend', Icon: SiNodedotjs, color: '#339933' },
-  { name: 'Express.js', category: 'Backend', Icon: SiExpress, color: '#ffffff' },
-  { name: 'Firebase', category: 'Backend', Icon: SiFirebase, color: '#FFCA28' },
-  { name: 'REST APIs', category: 'Backend', Icon: TbApi, color: '#009688' },
-  { name: 'FastAPI', category: 'Backend', Icon: SiFastapi, color: '#009688' },
-
-  { name: 'Docker', category: 'DevOps', Icon: SiDocker, color: '#2496ED' },
-  { name: 'CI/CD', category: 'DevOps', Icon: SiGithubactions, color: '#2088FF' },
-
-  { name: 'MySQL', category: 'Databases', Icon: SiMysql, color: '#4479A1' },
-  { name: 'PostgreSQL', category: 'Databases', Icon: SiPostgresql, color: '#4169E1' },
-  { name: 'MongoDB', category: 'Databases', Icon: SiMongodb, color: '#47A248' },
-  { name: 'Firestore', category: 'Databases', Icon: SiFirebase, color: '#FFCA28' },
-
-  { name: 'AWS', category: 'Cloud', Icon: FaAws, color: '#FF9900' },
-  { name: 'GCP', category: 'Cloud', Icon: SiGooglecloud, color: '#4285F4' },
-  { name: 'Railway', category: 'Cloud', Icon: SiRailway, color: '#ffffff' },
-
-  { name: 'Github', category: 'Other', Icon: SiGithub, color: '#ffffff' },
-  { name: 'C++/C', category: 'Other', Icon: SiCplusplus, color: '#00599C' },
-  { name: 'Selenium', category: 'Other', Icon: SiSelenium, color: '#43B02A' },
-];
+type Category = keyof typeof workStack;
+const CATEGORIES = Object.keys(workStack) as Category[];
+const ICONS = [SiJavascript, SiNextdotjs, SiReact, SiHtml5, SiReact, FaCss3Alt, SiTailwindcss, SiNodedotjs, SiExpress, SiFirebase, TbApi, SiFastapi, SiPython, SiOpenjdk, SiDocker, SiGithubactions, SiApachemaven, SiGradle, SiMysql, SiPostgresql, SiMongodb, SiFirebase, FaAws, SiGooglecloud, SiRailway, SiGithub, SiCplusplus, SiSelenium];
+const COLORS = ['#F7DF1E','#ffffff','#61DAFB','#E34F26','#61DAFB','#1572B6','#06B6D4','#339933','#ffffff','#FFCA28','#009688','#009688','#3776AB','#E76F00','#2496ED','#2088FF','#C71A36','#02303A','#4479A1','#4169E1','#47A248','#FFCA28','#FF9900','#4285F4','#ffffff','#ffffff','#00599C','#43B02A'];
+const SKILLS = CATEGORIES.flatMap(category => workStack[category].map(name => ({ name, category }))).map((skill,index) => ({ ...skill, Icon: ICONS[index], color: COLORS[index] }));
 
 export function WorkStack() {
   const [hoveredCategory, setHoveredCategory] = useState<Category | null>(null);
@@ -75,6 +46,9 @@ export function WorkStack() {
                 key={cat}
                 onMouseEnter={() => setHoveredCategory(cat)}
                 onMouseLeave={() => setHoveredCategory(null)}
+                onFocus={() => setHoveredCategory(cat)}
+                onBlur={() => setHoveredCategory(null)}
+                onClick={() => setHoveredCategory(current => current === cat ? null : cat)}
                 className={`px-[16px] py-[6px] rounded-[10px] text-sm font-semibold transition-all duration-300
                   ${hoveredCategory === cat 
                     ? 'bg-gradient-to-r from-pink-500 to-violet-500 text-white shadow-[0_0_15px_rgba(236,72,153,0.3)]' 

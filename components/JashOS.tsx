@@ -5,21 +5,22 @@ import Image from 'next/image';
 import Link from 'next/link';
 import ReactMarkdown from 'react-markdown';
 import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
-import { UserRound, Layers3, FolderKanban, BriefcaseBusiness, Trophy, Award, Medal, FileText, Mail, X, ArrowUpRight, Github, ChevronLeft, ChevronRight } from 'lucide-react';
+import { UserRound, Layers3, FolderKanban, BriefcaseBusiness, Trophy, Award, Medal, FileText, Mail, X, ArrowUpRight, Github, Linkedin, Instagram, ChevronLeft, ChevronRight, LoaderCircle } from 'lucide-react';
 import { portfolio, workStack } from '@/content/portfolio';
 import { ContactForm } from './JashOSContactForm';
 import { Robot } from './AndroidCompanion';
 import myPic from '@/assets/my_pic.webp';
+import { WorkStack } from '@/sections/WorkStack';
+import { ActivityHeatmaps } from './ActivityHeatmaps';
 
-type Project = { slug: string; meta: { title: string; date: string; tech?: string[]; image?: string; images?: string[]; liveLink?: string; githubLink?: string; caption1?: string; caption2?: string }; content: string };
+type Project = { slug: string; meta: { title: string; date?: string; tech?: string[]; image?: string; images?: string[]; gallery?: { title: string; images: string[] }[]; imageMode?: string; liveLink?: string; githubLink?: string; caption1?: string; caption2?: string }; content: string };
 type AppId = 'about' | 'skills' | 'projects' | 'experience' | 'hackathons' | 'certifications' | 'achievements' | 'resume' | 'contact';
 const apps = [
-  { id: 'about', label: 'About', icon: UserRound, preview: ['Who I am', 'Education'] },
   { id: 'skills', label: 'Skills', icon: Layers3, preview: ['My Skills', 'Work Stack'] },
-  { id: 'projects', label: 'Projects', icon: FolderKanban, preview: ['Navix AI', 'Ecommerce- Paint Store', 'A/V Processing Platform', 'Engal Sandhai'] },
-  { id: 'experience', label: 'Experience', icon: BriefcaseBusiness, preview: ['EFIQ Solutions'] },
+  { id: 'projects', label: 'Projects', icon: FolderKanban, preview: ['TrainWatch', 'DreamDestiny', 'Gestify', 'Navix AI', 'Ecommerce', 'Engal Sandhai', 'A/V Processing Platform', 'Birthday Platform'] },
+  { id: 'experience', label: 'Experience', icon: BriefcaseBusiness, preview: ['EFIQ Solutions', 'Better Tomorrow'] },
   { id: 'hackathons', label: 'Hackathons', icon: Trophy, preview: ['Google Solution Challenge 2026 – Build with AI', 'DEVTrails Hackathon – Guidewire'] },
-  { id: 'certifications', label: 'Certifications', icon: Award, preview: ['Elite + Silver Certification in NPTEL'] },
+  { id: 'certifications', label: 'Certifications', icon: Award, preview: ['AWS', 'Oracle OCI', 'NPTEL', 'Linguaskill'] },
   { id: 'achievements', label: 'Achievements', icon: Medal, preview: ['Google Solution Challenge 2026 – Build with AI', 'DEVTrails Hackathon – Guidewire', 'Elite + Silver Certification in NPTEL'] },
   { id: 'resume', label: 'Resume', icon: FileText, preview: ['resume.pdf'] },
   { id: 'contact', label: 'Contact', icon: Mail, preview: ['Email', 'LinkedIn', 'Phone', 'Message form'] },
@@ -30,30 +31,32 @@ function ProjectCard({ project }: { project: Project }) {
   const images = projectImages(project);
   const [index, setIndex] = useState(0);
   useEffect(() => setIndex(0), [project.slug]);
+  useEffect(() => { if (images.length < 2) return; const timer = setInterval(() => setIndex(value => (value + 1) % images.length), 4200); return () => clearInterval(timer); }, [images.length]);
   return <article className="os-project" id={`project-${project.slug}`}>
     <div className="os-project__visual">
-      {images.length > 0 && <Image src={images[index]} alt={`${project.meta.title} screenshot ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 600px" className="object-contain" />}
+      {images.length > 0 && <Image src={images[index]} alt={`${project.meta.title} screenshot ${index + 1}`} fill sizes="(max-width: 700px) 100vw, 700px" className="object-contain" />}
       {images.length > 1 && <div className="os-project__controls"><button aria-label={`Previous ${project.meta.title} image`} onClick={() => setIndex((index - 1 + images.length) % images.length)}><ChevronLeft size={18} /></button><span>{index + 1} / {images.length}</span><button aria-label={`Next ${project.meta.title} image`} onClick={() => setIndex((index + 1) % images.length)}><ChevronRight size={18} /></button></div>}
     </div>
     <div className="os-project__copy"><h3>{project.meta.title}</h3><div className="os-project__captions">{project.meta.caption1 && <span>{project.meta.caption1}</span>}{project.meta.caption2 && <span>{project.meta.caption2}</span>}</div><div className="os-prose"><ReactMarkdown>{project.content}</ReactMarkdown></div>
-      {project.meta.tech?.length ? <p className="os-project__tech">{project.meta.tech.join(' · ')}</p> : null}
+      {project.meta.tech?.length ? <div className="os-tech-tags" aria-label="Technology stack">{project.meta.tech.map(tech => <span key={tech}>{tech}</span>)}</div> : null}
+      {project.meta.gallery?.map(group => <section className="os-project__gallery" key={group.title}><h4>{group.title}</h4><div className="os-project__gallery-images">{group.images.map(src => <div key={src} className="os-project__gallery-image"><Image src={src} alt={`${project.meta.title}: ${group.title}`} fill sizes="(max-width: 700px) 70vw, 230px" className="object-contain" /></div>)}</div></section>)}
       <div className="os-link-row">{project.meta.liveLink && <a href={project.meta.liveLink} target="_blank" rel="noopener noreferrer">Live <ArrowUpRight size={15} /></a>}{project.meta.githubLink && <a href={project.meta.githubLink} target="_blank" rel="noopener noreferrer">Code <Github size={15} /></a>}<Link href={`/projects/${project.slug}`}>Project page <ArrowUpRight size={15} /></Link></div>
     </div>
   </article>;
 }
 
-function Entry({ item }: { item: (typeof portfolio.achievements)[number] }) {
-  return <article className="os-entry"><span className="os-entry__date">{item.period}</span><h3>{item.title}</h3>{'subtitle' in item && item.subtitle && <p className="os-entry__subtitle">{item.subtitle}</p>}{'badge' in item && item.badge && <p className="os-badge">{item.badge}</p>}<div className="os-prose"><ReactMarkdown>{item.description}</ReactMarkdown></div></article>;
+function Entry({ item }: { item: { title: string; period: string; description: string; subtitle?: string; badge?: string } }) {
+  return <article className="os-entry">{item.period && <span className="os-entry__date">{item.period}</span>}<h3>{item.title}</h3>{'subtitle' in item && item.subtitle && <p className="os-entry__subtitle">{item.subtitle}</p>}{'badge' in item && item.badge && <p className="os-badge">{item.badge}</p>}<div className="os-prose"><ReactMarkdown>{item.description}</ReactMarkdown></div></article>;
 }
 
 function WindowContent({ id, projects, onNavigate }: { id: AppId; projects: Project[]; onNavigate: (id: AppId) => void }) {
   switch (id) {
-    case 'about': return <div className="os-about"><div className="os-about__top"><div><p className="os-eyebrow">{portfolio.greeting}</p><h2>{portfolio.name}</h2><p className="os-about__headline">{portfolio.headline}</p><p>{portfolio.heroBio}</p><div className="os-link-row"><button onClick={() => onNavigate('projects')}>See Projects <ArrowUpRight size={15} /></button><a href="/resume.pdf">Resume <FileText size={15} /></a></div></div><Image src={myPic} alt="Jashwanth Portrait" width={300} height={300} priority className="os-portrait" /></div><h3>{portfolio.aboutApproach}</h3><p>{portfolio.aboutBio}</p><h3>Education</h3><div className="os-entry-list">{portfolio.education.map(item => <article className="os-entry" key={item.title}><span className="os-entry__date">{item.period}</span><h4>{item.title}</h4><p>{item.institution}</p><p>{item.description}</p></article>)}</div><div className="os-link-row">{portfolio.socials.map(social => <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer">{social.name} <ArrowUpRight size={15} /></a>)}</div></div>;
-    case 'skills': return <><p className="os-lead">{portfolio.skillsApproach}</p>{portfolio.skillsBio.map(text => <p key={text}>{text}</p>)}<h3>Skills → Work Stack →</h3><div className="os-stack">{Object.entries(workStack).map(([category, items]) => <section key={category}><h4>{category}</h4><ul>{items.map(item => <li key={item}>{item}</li>)}</ul></section>)}</div><h3>{portfolio.techMarquee.title}</h3><p>{portfolio.techMarquee.description}</p><p>{portfolio.techMarquee.items.join(' · ')}</p></>;
+    case 'about': return <div className="os-about"><div className="os-about__top"><div><p className="os-about__headline">{portfolio.headline}</p><p>{portfolio.professionalSummary}</p></div><Image src={myPic} alt="Jashwanth portrait" width={300} height={300} priority className="os-portrait" /></div><h3>{portfolio.aboutApproach}</h3><p>{portfolio.aboutBio}</p><h3>Education</h3><div className="os-entry-list">{portfolio.education.map(item => <article className="os-entry" key={item.title}><span className="os-entry__date">{item.period}</span><h4>{item.title}</h4><p>{item.institution}</p><p>{item.description}</p></article>)}</div><div className="os-link-row">{portfolio.socials.map(social => <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer">{social.name} <ArrowUpRight size={15} /></a>)}</div></div>;
+    case 'skills': return <><p className="os-lead">{portfolio.skillsApproach}</p>{portfolio.skillsBio.map(text => <p key={text}>{text}</p>)}<WorkStack /><h3>{portfolio.techMarquee.title}</h3><p>{portfolio.techMarquee.description}</p><p>{portfolio.techMarquee.items.join(' · ')}</p></>;
     case 'projects': return <div className="os-projects">{projects.map(project => <ProjectCard key={project.slug} project={project} />)}</div>;
-    case 'experience': return <article className="os-entry"><span className="os-entry__date">{portfolio.experience.period}</span><h3>{portfolio.experience.role}</h3><p className="os-entry__subtitle">@ {portfolio.experience.company}</p><p>{portfolio.experience.description}</p><div className="os-link-row"><a href={portfolio.experience.linkUrl} target="_blank" rel="noopener noreferrer">Checkout - {portfolio.experience.linkText} <ArrowUpRight size={15} /></a></div></article>;
-    case 'hackathons': return <div className="os-entry-list">{portfolio.achievements.slice(0, 2).map(item => <Entry key={item.title} item={item} />)}</div>;
-    case 'certifications': return <div className="os-entry-list"><Entry item={portfolio.achievements[2]} /></div>;
+    case 'experience': return <div className="os-entry-list os-timeline">{portfolio.experiences.map(item => <article className="os-entry" key={item.company}><span className="os-entry__date">{item.period}</span><h3>{item.role}</h3><p className="os-entry__subtitle">@ {item.company}</p><p>{item.description}</p><div className="os-link-row"><a href={item.linkUrl} target={item.linkUrl.startsWith('http') ? '_blank' : undefined} rel="noopener noreferrer">{item.linkText} <ArrowUpRight size={15} /></a></div></article>)}</div>;
+    case 'hackathons': return <div className="os-entry-list os-timeline">{portfolio.hackathons.map(item => <Entry key={item.title} item={item} />)}</div>;
+    case 'certifications': return <div className="os-cert-grid">{portfolio.certifications.map(item => <article className="os-certificate" key={item.title}><Medal size={34} strokeWidth={1.3} aria-hidden="true" /><span className="os-badge">{item.badge}</span><h3>{item.title}</h3><p>{item.issuer}</p>{item.period && <small>{item.period}</small>}</article>)}</div>;
     case 'achievements': return <div className="os-entry-list">{portfolio.achievements.map(item => <Entry key={item.title} item={item} />)}</div>;
     case 'resume': return <><p className="os-lead">Resume</p><div className="os-link-row"><a href="/resume.pdf" target="_blank" rel="noopener noreferrer">Open resume.pdf <ArrowUpRight size={15} /></a><a href="/resume.pdf" download>Download resume.pdf <FileText size={15} /></a></div><div className="os-resume"><iframe src="/resume.pdf" title="Jashwanth J resume" loading="lazy" /></div></>;
     case 'contact': return <><h2 className="os-contact-heading">{portfolio.contact.heading}</h2><p>{portfolio.contact.description}</p><p className="os-contact-email">{portfolio.contact.email}</p><div className="os-link-row"><a href={`mailto:${portfolio.contact.email}`}>Gmail <Mail size={15} /></a><a href="https://linkedin.com/in/jjashwanth" target="_blank" rel="noopener noreferrer">LinkedIn <ArrowUpRight size={15} /></a><a href={`tel:${portfolio.contact.phone}`}>Phone <ArrowUpRight size={15} /></a></div><ContactForm /></>;
@@ -90,6 +93,10 @@ function Buddy({ active }: { active: boolean }) {
 export function JashOS({ projects }: { projects: Project[] }) {
   const reduceMotion = useReducedMotion();
   const [intro, setIntro] = useState<'boot' | 'zoom' | 'done'>('boot');
+  const [typed, setTyped] = useState(0);
+  const [signingIn, setSigningIn] = useState(false);
+  const [actionCenter, setActionCenter] = useState<'GitHub' | 'LinkedIn' | 'Instagram' | 'Email' | null>(null);
+  const [githubStats, setGithubStats] = useState<{ public_repos: number; followers: number; bio: string | null } | null>(null);
   const [active, setActive] = useState<AppId | null>(null);
   const [preview, setPreview] = useState<AppId | null>(null);
   const [hopping, setHopping] = useState<AppId | null>(null);
@@ -101,7 +108,32 @@ export function JashOS({ projects }: { projects: Project[] }) {
   const closeButton = useRef<HTMLButtonElement | null>(null);
   const windowRef = useRef<HTMLDivElement | null>(null);
   const openTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const app = apps.find(item => item.id === active);
+  const app = active === 'about' ? { label: 'About' } : apps.find(item => item.id === active);
+  const introText = portfolio.heroBio;
+  useEffect(() => {
+    if (actionCenter !== 'GitHub' || githubStats) return;
+    const controller = new AbortController();
+    fetch('https://api.github.com/users/jashwanth-cse', { signal: controller.signal }).then(response => response.json()).then(data => { if (typeof data.public_repos === 'number') setGithubStats({ public_repos: data.public_repos, followers: data.followers, bio: data.bio }); }).catch(() => {});
+    return () => controller.abort();
+  }, [actionCenter, githubStats]);
+
+  useEffect(() => {
+    if (intro !== 'boot') return;
+    if (reduceMotion) { setTyped(introText.length); setSigningIn(true); const timer = setTimeout(() => setIntro('done'), 900); return () => clearTimeout(timer); }
+    const start = setTimeout(() => { setTyped(1); }, 1050);
+    return () => clearTimeout(start);
+  }, [intro, introText, reduceMotion]);
+  useEffect(() => {
+    if (typed < 1 || typed >= introText.length || intro !== 'boot') return;
+    const timer = setTimeout(() => setTyped(value => value + 1), 13);
+    return () => clearTimeout(timer);
+  }, [typed, intro, introText.length]);
+  useEffect(() => {
+    if (typed < introText.length || intro !== 'boot' || reduceMotion) return;
+    const sign = setTimeout(() => setSigningIn(true), 300);
+    const done = setTimeout(() => { setIntro('zoom'); setTimeout(() => setIntro('done'), 550); }, 1200);
+    return () => { clearTimeout(sign); clearTimeout(done); };
+  }, [typed, intro, introText.length, reduceMotion]);
 
   useEffect(() => {
     const tick = () => setClock(new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }));
@@ -110,7 +142,7 @@ export function JashOS({ projects }: { projects: Project[] }) {
   useEffect(() => {
     const openHash = () => {
       const id = window.location.hash.slice(1) as AppId;
-      if (apps.some(item => item.id === id)) { setIntro('done'); setActive(id); }
+      if (id === 'about' || apps.some(item => item.id === id)) { setIntro('done'); setActive(id); }
     };
     openHash();
     window.addEventListener('hashchange', openHash);
@@ -126,7 +158,8 @@ export function JashOS({ projects }: { projects: Project[] }) {
   const close = useCallback(() => { setActive(null); requestAnimationFrame(() => lastIcon.current?.focus({ preventScroll: true })); }, []);
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && active) { event.preventDefault(); close(); }
+      if (event.key === 'Escape' && actionCenter) { event.preventDefault(); setActionCenter(null); }
+      else if (event.key === 'Escape' && active) { event.preventDefault(); close(); }
       if (event.key === 'Tab' && active && windowRef.current) {
         const nodes = Array.from(windowRef.current.querySelectorAll<HTMLElement>('a[href], button:not([disabled]), input:not([disabled]), textarea:not([disabled]), iframe'));
         if (!nodes.length) return;
@@ -136,7 +169,7 @@ export function JashOS({ projects }: { projects: Project[] }) {
       }
     };
     window.addEventListener('keydown', onKey); return () => window.removeEventListener('keydown', onKey);
-  }, [active, close]);
+  }, [active, actionCenter, close]);
   useEffect(() => () => { if (openTimer.current) clearTimeout(openTimer.current); }, []);
   const enter = () => { if (reduceMotion) { setIntro('done'); return; } setIntro('zoom'); setTimeout(() => setIntro('done'), 750); };
   const open = (id: AppId, event: React.MouseEvent<HTMLButtonElement>) => {
@@ -153,20 +186,21 @@ export function JashOS({ projects }: { projects: Project[] }) {
   };
   return <div className={`jashos ${intro !== 'done' ? 'jashos--intro' : ''}`}>
     <main className="os-desktop" id="desktop" aria-label="JashOS desktop" inert={intro !== 'done' || Boolean(active)}>
-      <header className="os-topbar"><span className="os-brand">Jash<span>OS</span></span><span className="os-topbar__hint">{portfolio.role}</span><span className="os-clock">{clock}</span></header>
-      <div className="os-desktop__inner"><div className="os-welcome"><p>{portfolio.greeting}</p><h1>{portfolio.name}</h1><h2>{portfolio.headline}</h2><p>{portfolio.heroBio}</p><div className="os-welcome__actions"><button onClick={() => goTo('projects')}>See Projects <ArrowUpRight size={15} /></button><a href="/resume.pdf">Resume <FileText size={15} /></a></div></div>
+
+      <div className="os-desktop__inner"><div className="os-welcome"><p className="os-welcome__eyebrow">JashOS / portfolio</p><h1>{portfolio.name}</h1><h2>{portfolio.headline}</h2><ActivityHeatmaps /></div>
         <nav className="os-icons" aria-label="Portfolio apps">{apps.map(item => <div className="os-icon-wrap" key={item.id}><button data-app={item.id} className={`os-icon ${hopping === item.id ? 'os-icon--hop' : ''}`} onClick={event => open(item.id, event)} onPointerEnter={event => { if (event.pointerType === 'mouse') setPreview(item.id); }} onPointerLeave={() => setPreview(null)} onFocus={() => setPreview(item.id)} onBlur={() => setPreview(null)} aria-label={`Open ${item.label}`}><span className="os-icon__tile"><item.icon aria-hidden="true" strokeWidth={1.6} /></span><span>{item.label}</span></button>{preview === item.id && <div className="os-preview" role="status"><strong>{item.label}</strong><ul>{item.preview.map(text => <li key={text}>{text}</li>)}</ul></div>}</div>)}</nav>
       </div>
-      <footer className="os-shelf"><div className="os-shelf__social">{portfolio.socials.map(social => <a key={social.name} href={social.href} target="_blank" rel="noopener noreferrer">{social.name}</a>)}<a href={`mailto:${portfolio.contact.email}`}>Email</a></div><span className="os-shelf__credit">Crafted By {portfolio.footer.craftedBy} · Crafted Using {portfolio.footer.craftedUsing} · Proudly Hosted on {portfolio.footer.hostedOn}</span><span className="os-clock">{clock}</span></footer>
+      <footer className="os-shelf"><button className="os-shelf__about" data-app="about" onClick={event => open('about', event)} aria-label="Open About"><UserRound size={19} strokeWidth={1.6} /> About</button><div className="os-shelf__social">{([ ['GitHub', Github], ['LinkedIn', Linkedin], ['Instagram', Instagram], ['Email', Mail] ] as const).map(([name, Icon]) => <button key={name} aria-label={`Open ${name} action center`} onClick={() => setActionCenter(value => value === name ? null : name)}><Icon size={20} strokeWidth={1.6} /></button>)}</div><span className="os-clock">{clock}</span></footer>
       <Buddy active={intro === 'done' && !active} />
-      <p className="os-mobile-credit">Crafted By {portfolio.footer.craftedBy} · Crafted Using {portfolio.footer.craftedUsing} · Proudly Hosted on {portfolio.footer.hostedOn}</p>
+
     </main>
-    <AnimatePresence>{intro !== 'done' && <motion.section className="os-boot" aria-label="JashOS introduction" initial={false} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .55 }}><button className="os-skip" onClick={() => setIntro('done')}>Skip intro</button><div className={`os-laptop ${intro === 'zoom' ? 'os-laptop--zoom' : ''}`}><div className="os-laptop__lid"><div className="os-laptop__screen"><div className="os-login"><div className="os-login__avatar">JJ</div><p>{portfolio.name}, developer</p><button className="os-primary" onClick={enter}>View portfolio</button></div></div></div><div className="os-laptop__base" /></div></motion.section>}</AnimatePresence>
+    <AnimatePresence>{intro !== 'done' && <motion.section className="os-boot" aria-label="JashOS introduction" initial={false} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .55 }}><button className="os-skip" onClick={() => setIntro('done')}>Skip intro</button><div className={`os-laptop ${intro === 'zoom' ? 'os-laptop--zoom' : ''}`}><div className="os-laptop__lid"><div className="os-laptop__screen"><div className="os-login"><Image src={myPic} alt="Jashwanth portrait" width={88} height={88} priority className="os-login__avatar" /><p className="os-login__name">{portfolio.name}</p><p className="os-login__typing">{introText.slice(0, typed)}<span aria-hidden="true">▍</span></p>{signingIn && <p className="os-login__signing"><LoaderCircle size={17} className="os-spinner" /> Signing you in…</p>}</div></div></div><div className="os-laptop__base" /></div></motion.section>}</AnimatePresence>
     <div ref={windowRef} className={`os-window ${active ? 'os-window--open' : ''}`} style={{ '--reveal-x': origin.x, '--reveal-y': origin.y } as React.CSSProperties} role={active ? 'dialog' : undefined} aria-modal={active ? true : undefined} aria-label={app?.label} inert={!active}>
       <div className="os-window__top"><span className="os-window__title">JashOS / {app?.label}</span><button ref={closeButton} className="os-window__close" onClick={close} aria-label={`Close ${app?.label ?? 'window'}`}><X size={18} /> Close</button></div>
-      <div className="os-window__body">{apps.map(item => <section key={item.id} id={item.id} className="os-panel" hidden={active !== item.id} aria-labelledby={`${item.id}-title`}><h2 id={`${item.id}-title`}>{item.label === 'About' ? 'Jashwanth J' : item.label === 'Skills' ? 'My Skills' : item.label}</h2><WindowContent id={item.id} projects={projects} onNavigate={setActive} /></section>)}</div>
-      <div className="os-window__footer">Crafted By {portfolio.footer.craftedBy} · Crafted Using {portfolio.footer.craftedUsing} · Proudly Hosted on {portfolio.footer.hostedOn}</div>
+      <div className="os-window__body">{([{ id: 'about', label: 'About' }, ...apps] as { id: AppId; label: string }[]).map(item => <section key={item.id} id={item.id} className="os-panel" hidden={active !== item.id} aria-labelledby={`${item.id}-title`}><h2 id={`${item.id}-title`}>{item.label === 'About' ? 'Jashwanth J' : item.label === 'Skills' ? 'My Skills' : item.label}</h2><WindowContent id={item.id} projects={projects} onNavigate={setActive} /></section>)}</div>
+
     </div>
+    {actionCenter && <div className="os-action-backdrop" onClick={() => setActionCenter(null)}><aside className="os-action-center" onClick={event => event.stopPropagation()} role="dialog" aria-label={`${actionCenter} profile`}><button className="os-action-center__close" onClick={() => setActionCenter(null)} aria-label="Close action center"><X size={18} /></button><p>JashOS / connected profile</p><h2>{actionCenter}</h2><div className="os-action-center__profile"><Image src={myPic} alt="" width={52} height={52} /><div><strong>Jashwanth J</strong><span>{actionCenter === 'Email' ? portfolio.contact.email : actionCenter === 'GitHub' ? '@jashwanth-cse' : actionCenter === 'LinkedIn' ? 'Jashwanth J · Full-Stack Cloud Engineer' : '@jashwanth__26'}</span></div></div>{actionCenter === 'GitHub' && githubStats && <div className="os-action-center__stats"><span><strong>{githubStats.public_repos}</strong> public repositories</span><span><strong>{githubStats.followers}</strong> followers</span>{githubStats.bio && <p>{githubStats.bio}</p>}</div>}<a href={actionCenter === 'Email' ? `mailto:${portfolio.contact.email}` : portfolio.socials.find(item => item.name === actionCenter)?.href ?? '#'} target={actionCenter === 'Email' ? undefined : '_blank'} rel="noopener noreferrer">{actionCenter === 'Email' ? 'Compose email' : `Open ${actionCenter} profile`} <ArrowUpRight size={16} /></a></aside></div>}
     {pointer.visible && <span className={`os-cursor ${pointer.hover ? 'os-cursor--hover' : ''}`} style={{ left: pointer.x, top: pointer.y }} aria-hidden="true" />}
     {ripples.map(ripple => <span key={ripple.id} className="os-ripple" style={{ left: ripple.x, top: ripple.y }} aria-hidden="true" />)}
   </div>;

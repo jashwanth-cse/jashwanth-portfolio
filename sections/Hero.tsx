@@ -11,18 +11,6 @@ export function Hero() {
     >
       <div className="w-full max-w-6xl mx-auto">
 
-        {/* ── "hello world" — large italic serif above everything ── */}
-        <p
-          className="text-[60px] text-white mt-0 mb-1 leading-none select-none animate-in fade-in slide-in-from-bottom-2 duration-500"
-          style={{
-            fontFamily: 'var(--font-serif)',
-            fontStyle: 'italic',
-            fontWeight: 'bold',
-          }}
-        >
-          hello world
-        </p>
-
         {/* ── 2-column row: headline (left) + bio (right) ── */}
         <div className="flex flex-col md:flex-row md:items-center gap-10 md:gap-16">
 
