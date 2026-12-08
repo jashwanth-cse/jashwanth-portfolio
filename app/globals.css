@@ -138,3 +138,5 @@ html, body {
 }
 .os-welcome h1 { font-size:clamp(56px,6vw,88px); }
 @media (max-width:600px) { .os-welcome h1 { font-size:clamp(52px,14vw,84px); } }
+.os-mobile-credit { display:none; }
+@media (max-width:600px) { .os-mobile-credit { display:block; position:relative; z-index:1; max-width:320px; margin:0 auto 100px; padding:0 18px; color:#aaa0b5; font-size:11px; line-height:1.6; text-align:center; } }
