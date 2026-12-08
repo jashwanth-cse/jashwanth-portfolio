@@ -222,3 +222,42 @@ html, body {
 @media(prefers-reduced-motion:reduce){.os-activity__badges a:hover{transform:none}}
 .os-buddy .android-bot--click,.os-buddy .android-bot--exercise{animation:none}
 .os-icons>.os-preview{position:relative;grid-column:1/-1;top:auto;left:auto;right:auto;width:100%;transform:none;margin-top:6px;background:#1b1125;border-color:#f9a8d477;box-shadow:0 18px 35px #000b;pointer-events:none}.os-icons>.os-preview--skills{width:100%}.os-icons>.os-preview ul{margin-bottom:0}
+/* Unknown-route access screen */
+.permission-screen{position:relative;min-height:100svh;display:grid;place-items:center;padding:24px;background:radial-gradient(circle at 50% 42%,#54286855,transparent 33%),radial-gradient(circle at 15% 80%,#ec48991c,transparent 38%),linear-gradient(145deg,#160c1e,#08070c 70%);color:#f9f4fc;overflow:hidden}
+.permission-screen:before{content:'';position:absolute;inset:0;pointer-events:none;background-image:linear-gradient(#ffffff0a 1px,transparent 1px),linear-gradient(90deg,#ffffff0a 1px,transparent 1px);background-size:48px 48px;mask-image:linear-gradient(to bottom,transparent,#000 25%,#000 75%,transparent)}
+.permission-screen__panel{position:relative;width:min(540px,100%);padding:clamp(27px,6vw,50px);border:1px solid #eb9df765;border-radius:25px;background:linear-gradient(145deg,#2a1734ee,#120f1aee);box-shadow:0 25px 75px #000a,0 0 50px #a855f71a;text-align:center}
+.permission-screen__icon{width:74px;height:74px;display:grid;place-items:center;margin:0 auto 25px;border:1px solid #ffd6fa88;border-radius:21px;background:linear-gradient(145deg,#ee82ce,#8b45d2 62%,#512484);color:#fff;box-shadow:inset 2px 2px 6px #fff8,inset -5px -6px 11px #4e1c7e,0 0 23px #c084fc66}
+.permission-screen__eyebrow{margin:0 0 13px;color:#f9a8d4;font:700 11px var(--font-display),sans-serif;letter-spacing:.2em}
+.permission-screen h1{margin:0;font:700 clamp(35px,7vw,57px)/1.05 var(--font-display),sans-serif;letter-spacing:-.06em;background:linear-gradient(110deg,#fff,#f9a8d4 65%,#c084fc);color:transparent;background-clip:text}
+.permission-screen__message{max-width:370px;margin:20px auto 27px;color:#d8cde0;font-size:15px;line-height:1.65}
+.permission-screen__home{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:44px;padding:10px 17px;border:1px solid #e6a2f674;border-radius:11px;background:#76399e55;color:#fff;text-decoration:none;font:700 13px var(--font-display),sans-serif;transition:background .2s,transform .2s}
+.permission-screen__home:hover,.permission-screen__home:focus-visible{background:#a855f766;transform:translateY(-2px)}
+.permission-screen__contact{display:flex;align-items:center;justify-content:center;gap:6px;width:max-content;margin:22px auto 0;color:#cba9d5;text-decoration:none;font:600 11px var(--font-display),sans-serif;letter-spacing:.04em}
+.permission-screen__contact:hover{color:#f9a8d4}
+@media(prefers-reduced-motion:reduce){.permission-screen__home{transition:none}.permission-screen__home:hover{transform:none}}
+
+/* Phone desktop: compact Metro tiles, a reserved mascot rail, and readable app lists. */
+.os-project-list-mobile{display:none}
+@media(max-width:600px){
+.os-desktop__inner{grid-template-columns:minmax(0,1fr) clamp(54px,17vw,72px);column-gap:8px;row-gap:20px;padding:22px 14px 24px;align-items:start}
+.os-welcome,.os-icons{grid-column:1;min-width:0}
+.os-welcome h1{font-size:clamp(34px,10vw,52px);line-height:1;overflow-wrap:anywhere}
+.os-welcome h2{font-size:clamp(16px,4.5vw,20px)}
+.os-activity-grid{min-width:0}.os-activity{min-width:0;overflow:hidden}.os-activity__header{flex-wrap:wrap}
+.os-icons{width:100%;max-width:none;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;padding:0 0 100px}
+.os-icon-wrap{min-width:0}
+.os-icon{min-height:106px;padding:12px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:8px;border-color:#e6b4fa66;border-radius:10px;background:linear-gradient(145deg,#b452ce,#7623a8 63%,#421471);box-shadow:inset 1px 1px 2px #fff5,0 8px 18px #0005;text-align:left;font-size:12px}
+.os-icon-wrap:nth-child(3n+2) .os-icon{background:linear-gradient(145deg,#a855f7,#7322a7 60%,#38115d)}
+.os-icon-wrap:nth-child(3n+3) .os-icon{background:linear-gradient(145deg,#df6cb7,#9230ab 60%,#481370)}
+.os-icon__tile,.os-icon-wrap:nth-child(2n) .os-icon__tile{width:31px;height:31px;aspect-ratio:auto;border:0;border-radius:0;background:none;box-shadow:none}
+.os-icon__tile svg{width:29px;height:29px;filter:drop-shadow(0 2px 3px #260b3c88)}
+.os-icon:hover .os-icon__tile{box-shadow:none}
+.os-buddy{grid-column:2;grid-row:1 / span 2;position:fixed;top:14px;right:14px;bottom:auto;width:clamp(54px,17vw,72px);margin:0;z-index:3}
+.os-buddy>button{padding:0}.os-buddy .android-bot{--bot-size:clamp(42px,11vw,54px)}.os-buddy__speech{display:none}
+.os-login{width:90%;gap:7px}.os-login__avatar{width:clamp(50px,15vw,62px);height:clamp(50px,15vw,62px)}.os-login__name{font-size:clamp(15px,4.2vw,18px)!important}.os-login__typing{display:none!important}.os-login__signing{margin:0;font-size:12px!important;white-space:nowrap}.os-laptop{width:min(90vw,490px)}
+.os-window{overflow-x:hidden}.os-window__body,.os-panel{min-width:0;max-width:100%;overflow-wrap:anywhere}.os-window__body{padding:25px 16px 90px}.os-panel>h2{font-size:clamp(30px,9vw,44px);margin-bottom:22px}.os-window__title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.os-projects--desktop{display:none}.os-project-list-mobile{display:grid;gap:11px;width:100%;min-width:0}
+.os-project-list-mobile__item{display:grid;grid-template-columns:82px minmax(0,1fr) 16px;gap:11px;align-items:center;min-width:0;min-height:106px;padding:10px;border:1px solid #d896ec55;border-radius:13px;background:linear-gradient(130deg,#2f1a3c,#1a1424 70%);color:#fff;text-decoration:none;box-shadow:0 8px 20px #0004}
+.os-project-list-mobile__item:focus-visible{outline:2px solid #f9a8d4;outline-offset:3px}.os-project-list-mobile__visual{position:relative;display:grid;place-items:center;width:82px;height:82px;overflow:hidden;border-radius:9px;background:#120c19;color:#f9a8d4}.os-project-list-mobile__visual img{object-fit:cover}.os-project-list-mobile__copy{min-width:0}.os-project-list-mobile__number{color:#f9a8d4;font:700 10px var(--font-display),sans-serif;letter-spacing:.12em}.os-project-list-mobile__copy h3{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:5px 0 3px!important;font:700 15px/1.25 var(--font-display),sans-serif}.os-project-list-mobile__copy p{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin:0;color:#cfc2d8;font-size:11px;line-height:1.35}.os-project-list-mobile__arrow{color:#e9b5f5}
+}
+@media(max-width:360px){.os-desktop__inner{grid-template-columns:minmax(0,1fr) 48px;padding-inline:10px}.os-buddy{right:10px;width:48px}.os-icon{padding:10px}.os-project-list-mobile__item{grid-template-columns:70px minmax(0,1fr) 14px;gap:8px}.os-project-list-mobile__visual{width:70px;height:70px}}
