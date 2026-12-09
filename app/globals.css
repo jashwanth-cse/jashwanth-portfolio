@@ -216,7 +216,8 @@ html, body {
 .os-activity__badges{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin-top:13px;padding-top:13px;border-top:1px solid #ffffff21}
 .os-activity__badges a{display:flex;align-items:center;gap:7px;min-width:0;min-height:42px;padding:5px 7px;border:1px solid #ffffff23;border-radius:10px;background:#ffffff0a;color:#f2e5f6;text-decoration:none;transition:background .2s,transform .2s}
 .os-activity__badges a:hover,.os-activity__badges a:focus-visible{background:#a855f72a;transform:translateY(-2px)}
-.os-activity__badges svg{flex:none;color:#f8c36f;filter:drop-shadow(0 0 6px #f7b95d55)}
+.os-activity__badges img{flex:none;width:30px;height:30px;object-fit:contain}
+.os-badge-medal{flex:none;width:30px;height:30px;display:grid;place-items:center;border:1px solid #f4ca7a;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff3c4,#d79538 58%,#744214);color:#4c2d12;font-size:19px;box-shadow:0 0 10px #e8b35466}
 .os-activity__badges span{font:600 11px/1.25 var(--font-display),sans-serif}
 .os-activity__badges-link{grid-column:1/-1;justify-content:center;font-size:12px}
 @media(prefers-reduced-motion:reduce){.os-activity__badges a:hover{transform:none}}
@@ -275,6 +276,14 @@ html, body {
 
 /* Static, readable companion to the interactive desktop. */
 .os-index{position:relative;padding:70px 24px 135px;border-top:1px solid #ffffff20;background:linear-gradient(180deg,#100b16,#09070d);color:#f7f1fa}
+.os-welcome h1{font-size:clamp(48px,5.6vw,78px);margin-bottom:8px}
+.os-welcome h2{font-size:clamp(18px,1.65vw,23px);margin-bottom:10px}
+.os-welcome__availability{display:grid;justify-items:start;gap:10px;margin:0 0 20px}
+.os-welcome__availability span:first-child{padding:6px 11px;border:1px solid #71e0ae77;border-radius:99px;background:#43b58120;color:#a8f0cd;font:700 11px var(--font-display),sans-serif;letter-spacing:.02em}
+.os-welcome__availability span:last-child{color:#cfc2d8;font-size:13px;line-height:1.5}
+.os-shelf{left:50%;right:auto;bottom:max(12px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 24px);transform:translateX(-50%);justify-content:center;gap:10px;padding:8px 13px;border-radius:20px;background:#1b1723d9}
+.os-desktop{padding-bottom:92px}
+@media(max-width:600px){.os-shelf{left:50%;right:auto;bottom:max(8px,env(safe-area-inset-bottom));width:max-content;max-width:calc(100vw - 16px);padding:6px 8px}.os-shelf__about{font-size:0;min-width:34px}.os-desktop{padding-bottom:85px}}
 .os-index__inner{width:min(1100px,100%);margin:auto}
 .os-index__eyebrow{color:#f9a8d4;font:700 11px var(--font-display),sans-serif;letter-spacing:.2em}
 .os-index h2{margin:9px 0 18px;font:700 clamp(34px,5vw,56px)/1.05 var(--font-display),sans-serif;letter-spacing:-.05em}
@@ -292,3 +301,50 @@ html, body {
 .os-index__card .os-index__tech{font-size:11px;color:#b99cc7}
 @media(max-width:700px){.os-index__grid,.os-index__projects{grid-template-columns:1fr}.os-index__card--wide{grid-column:auto}.os-index{padding:45px 18px 130px}}
 @media(max-width:600px){.os-index{padding-right:clamp(80px,21vw,100px)}.os-index__card{padding:17px}.os-index__lead{font-size:13px}}
+
+/* Desktop sign-in: the buddy arrives beside the dock as it slides into place. */
+@media (min-width:901px) and (prefers-reduced-motion:no-preference){
+  .os-desktop:not(.os-desktop--ready) .os-shelf{opacity:0;transform:translateX(calc(50vw + 100%))}
+  .os-desktop--ready .os-shelf{animation:os-dock-push .9s cubic-bezier(.2,.8,.22,1) both}
+  .os-desktop--ready .os-buddy{animation:os-buddy-push 1.05s cubic-bezier(.2,.8,.22,1) both}
+  @keyframes os-dock-push{0%{opacity:0;transform:translateX(calc(50vw + 100%))}20%{opacity:1}75%{transform:translateX(calc(-50% - 9px))}100%{opacity:1;transform:translateX(-50%)}}
+  @keyframes os-buddy-push{0%{opacity:0;transform:translateX(190px)}18%{opacity:1}72%{transform:translateX(-13px)}100%{opacity:1;transform:translateX(0)}}
+}
+@media (min-width:901px){.os-buddy{right:calc(50% - 255px);bottom:19px;z-index:7}}
+
+/* Compact OS action center. */
+.os-action-center{left:50%;bottom:max(86px,calc(env(safe-area-inset-bottom) + 78px));width:min(370px,calc(100vw - 24px));padding:19px;transform:translateX(-50%);border-radius:18px;background:#21152beF;backdrop-filter:blur(22px)}
+.os-action-center>p{margin:0;color:#f9a8d4;font:700 10px var(--font-display),sans-serif;letter-spacing:.13em}
+.os-action-center h2{margin:5px 0 16px;font:700 21px var(--font-display),sans-serif}
+.os-action-center__close{width:32px;height:32px;display:grid;place-items:center;border-radius:9px}
+.os-action-center__close:hover{background:#ffffff1a}
+.os-action-center__grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin-bottom:13px}
+.os-action-center__grid a{display:grid;justify-items:center;gap:5px;padding:12px 4px 9px;border:1px solid #ffffff25;border-radius:12px;background:#ffffff0c;color:#fff;text-decoration:none;font:600 10px var(--font-display),sans-serif;transition:background .15s,transform .15s}
+.os-action-center__grid a:hover,.os-action-center__grid a:focus-visible{background:#a855f744;transform:translateY(-2px)}
+.os-action-center__grid svg{color:#efb6f8}
+.os-action-center__list{display:grid;gap:4px}
+.os-action-center__list a{display:flex;align-items:center;gap:11px;min-height:45px;padding:7px 10px;border-radius:9px;color:#fff;text-decoration:none}
+.os-action-center__list a:hover,.os-action-center__list a:focus-visible{background:#ffffff14}
+.os-action-center__list a>svg:first-child{flex:none;color:#efb6f8}
+.os-action-center__list a>svg:last-child{margin-left:auto;color:#c7afd0}
+.os-action-center__list span{display:grid;gap:1px;min-width:0}
+.os-action-center__list strong{font:700 12px var(--font-display),sans-serif}
+.os-action-center__list small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#bfaecb;font:500 10px var(--font-display),sans-serif}
+
+/* A macOS-style red control with a comfortable pointer and touch target. */
+.os-window__top{justify-content:flex-start;gap:15px}
+.os-window__close{position:relative;width:44px;height:44px;min-width:44px;display:grid;place-items:center;padding:0;border:0;border-radius:12px;background:transparent;color:#682922}
+.os-window__close::before{content:'';position:absolute;width:25px;height:25px;border:1px solid #e54f48;border-radius:50%;background:linear-gradient(145deg,#ff8e87,#f25e58);box-shadow:0 2px 8px #0006,inset 0 1px 2px #ffffff75}
+.os-window__close svg{position:relative;z-index:1}
+.os-window__close:hover,.os-window__close:focus-visible{background:#ff777025}
+.os-window__close:hover::before,.os-window__close:focus-visible::before{background:linear-gradient(145deg,#ffa39c,#f26a64)}
+@media(prefers-reduced-motion:reduce){.os-action-center__grid a{transition:none}}
+
+/* A searchable system index keeps project and career links in the document. */
+.os-system-index{position:fixed;z-index:4;left:16px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 10px));color:#e9d5f4;font:600 11px var(--font-display),sans-serif}
+.os-system-index summary{width:max-content;padding:9px 11px;border:1px solid #ffffff38;border-radius:10px;background:#21172dcf;cursor:pointer;list-style:none}
+.os-system-index summary::-webkit-details-marker{display:none}
+.os-system-index summary:hover,.os-system-index summary:focus-visible{background:#75379d}
+.os-system-index__panel{position:absolute;left:0;bottom:calc(100% + 9px);width:min(380px,calc(100vw - 32px));max-height:min(60vh,480px);overflow:auto;padding:18px;border:1px solid #f3b5ee62;border-radius:15px;background:#21172def;box-shadow:0 18px 35px #0009;backdrop-filter:blur(20px)}
+.os-system-index__panel h2{margin:0 0 8px;font-size:17px}.os-system-index__panel h3{margin:16px 0 6px;font-size:12px;color:#f8bde8}.os-system-index__panel p{margin:0;color:#d6c8df;font-size:11px;line-height:1.5}.os-system-index__panel ul{margin:0;padding-left:17px;line-height:1.65}.os-system-index__panel a{color:#f7d7f0}
+@media(max-width:600px){.os-system-index{left:10px;bottom:max(75px,calc(env(safe-area-inset-bottom) + 66px))}.os-system-index__panel{max-height:55vh}}
