@@ -302,15 +302,18 @@ html, body {
 @media(max-width:700px){.os-index__grid,.os-index__projects{grid-template-columns:1fr}.os-index__card--wide{grid-column:auto}.os-index{padding:45px 18px 130px}}
 @media(max-width:600px){.os-index{padding-right:clamp(80px,21vw,100px)}.os-index__card{padding:17px}.os-index__lead{font-size:13px}}
 
-/* Desktop sign-in: the buddy arrives beside the dock as it slides into place. */
-@media (min-width:901px) and (prefers-reduced-motion:no-preference){
-  .os-desktop:not(.os-desktop--ready) .os-shelf{opacity:0;transform:translateX(calc(50vw + 100%))}
-  .os-desktop--ready .os-shelf{animation:os-dock-push .9s cubic-bezier(.2,.8,.22,1) both}
-  .os-desktop--ready .os-buddy{animation:os-buddy-push 1.05s cubic-bezier(.2,.8,.22,1) both}
-  @keyframes os-dock-push{0%{opacity:0;transform:translateX(calc(50vw + 100%))}20%{opacity:1}75%{transform:translateX(calc(-50% - 9px))}100%{opacity:1;transform:translateX(-50%)}}
-  @keyframes os-buddy-push{0%{opacity:0;transform:translateX(190px)}18%{opacity:1}72%{transform:translateX(-13px)}100%{opacity:1;transform:translateX(0)}}
-}
-@media (min-width:901px){.os-buddy{right:calc(50% - 255px);bottom:19px;z-index:7}}
+/* Motion composes the dock's existing centering transform with the push. */
+.os-desktop--pushing .os-buddy{z-index:4}
+.os-desktop--pushing .os-shelf{backdrop-filter:none}
+.os-desktop--pushing .os-buddy>button{filter:none}
+.android-bot--push{animation:none;transform:rotate(-10deg)}
+.android-bot--push .android-bot__halo{opacity:0}
+.android-bot--push .android-bot__arm--left{transform:rotate(55deg)}
+.android-bot--push .android-bot__arm--right{transform:rotate(24deg)}
+.android-bot--push .android-bot__leg--left,.android-bot--walk .android-bot__leg--left{animation:bot-step .24s ease-in-out infinite alternate}
+.android-bot--push .android-bot__leg--right,.android-bot--walk .android-bot__leg--right{animation:bot-step .24s ease-in-out infinite alternate-reverse}
+.android-bot--walk{animation:bot-scoot .28s ease-in-out infinite alternate}
+@media(prefers-reduced-motion:reduce){.android-bot--push,.android-bot--walk,.android-bot--push .android-bot__leg,.android-bot--walk .android-bot__leg{animation:none}}
 
 /* Compact OS action center. */
 .os-action-center{left:50%;bottom:max(86px,calc(env(safe-area-inset-bottom) + 78px));width:min(370px,calc(100vw - 24px));padding:19px;transform:translateX(-50%);border-radius:18px;background:#21152beF;backdrop-filter:blur(22px)}
@@ -339,12 +342,3 @@ html, body {
 .os-window__close:hover,.os-window__close:focus-visible{background:#ff777025}
 .os-window__close:hover::before,.os-window__close:focus-visible::before{background:linear-gradient(145deg,#ffa39c,#f26a64)}
 @media(prefers-reduced-motion:reduce){.os-action-center__grid a{transition:none}}
-
-/* A searchable system index keeps project and career links in the document. */
-.os-system-index{position:fixed;z-index:4;left:16px;bottom:max(22px,calc(env(safe-area-inset-bottom) + 10px));color:#e9d5f4;font:600 11px var(--font-display),sans-serif}
-.os-system-index summary{width:max-content;padding:9px 11px;border:1px solid #ffffff38;border-radius:10px;background:#21172dcf;cursor:pointer;list-style:none}
-.os-system-index summary::-webkit-details-marker{display:none}
-.os-system-index summary:hover,.os-system-index summary:focus-visible{background:#75379d}
-.os-system-index__panel{position:absolute;left:0;bottom:calc(100% + 9px);width:min(380px,calc(100vw - 32px));max-height:min(60vh,480px);overflow:auto;padding:18px;border:1px solid #f3b5ee62;border-radius:15px;background:#21172def;box-shadow:0 18px 35px #0009;backdrop-filter:blur(20px)}
-.os-system-index__panel h2{margin:0 0 8px;font-size:17px}.os-system-index__panel h3{margin:16px 0 6px;font-size:12px;color:#f8bde8}.os-system-index__panel p{margin:0;color:#d6c8df;font-size:11px;line-height:1.5}.os-system-index__panel ul{margin:0;padding-left:17px;line-height:1.65}.os-system-index__panel a{color:#f7d7f0}
-@media(max-width:600px){.os-system-index{left:10px;bottom:max(75px,calc(env(safe-area-inset-bottom) + 66px))}.os-system-index__panel{max-height:55vh}}

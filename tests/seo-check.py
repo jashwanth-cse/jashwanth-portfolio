@@ -29,8 +29,15 @@ for p in paths:
 assert len(paths)==9,len(paths)
 assert 'Sitemap: https://jashh.me/sitemap.xml' in Path('out/robots.txt').read_text()
 assert Path('out/sitemap.xml').read_text().count('<loc>')==9
-homepage=ReadableText();homepage.feed(Path('out/index.html').read_text(encoding='utf8'))
+html=Path('out/index.html').read_text(encoding='utf8')
+homepage=ReadableText();homepage.feed(html)
 readable=' '.join(homepage.parts)
-for term in ('TrainWatch','DreamDestiny','EFIQ Solutions','AWS Certified Cloud Practitioner','Google Solution Challenge','Backend-focused'):
+for term in ('Jashwanth J','Full-Stack Cloud Engineer'):
  assert term in readable, f'{term} missing from crawlable homepage text'
+assert 'application/ld+json' in html
+for term in ('TrainWatch','DreamDestiny','EFIQ Solutions','AWS Certified Cloud Practitioner','Google Solution Challenge','Backend-focused'):
+ assert term in html, f'{term} missing from structured homepage data'
+for p in paths[1:]:
+ project=ReadableText();project.feed(p.read_text(encoding='utf8'))
+ assert len(' '.join(project.parts).strip())>150, f'{p} lacks readable project content'
 print('SEO checks passed: 9 canonical pages, sitemap, robots')

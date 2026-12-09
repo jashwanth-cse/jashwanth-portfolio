@@ -1,8 +1,8 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import Image from 'next/image';
-import { motion, AnimatePresence, useReducedMotion } from 'motion/react';
+import { motion, AnimatePresence, animate, useMotionValue, useReducedMotion, useTransform, type MotionValue } from 'motion/react';
 import { UserRound, Layers3, FolderKanban, BriefcaseBusiness, Trophy, Award, Medal, FileText, Mail, X, ArrowUpRight, Github, Linkedin, Instagram, LoaderCircle } from 'lucide-react';
 import { portfolio } from '@/content/portfolio';
 import { Robot } from './AndroidCompanion';
@@ -29,7 +29,20 @@ const taskbarItems = [
   { name: 'Instagram', icon: Instagram, detail: '@jashwanth__26' },
   { name: 'Email', icon: Mail, detail: portfolio.contact.email },
 ] as const;
-function Buddy({ active }: { active: boolean }) {
+const dockIntro = {
+  pushSeconds: 1.4,
+  returnSeconds: .8,
+  settleSeconds: .23,
+  momentumPauseSeconds: .12,
+  revealDelaySeconds: .15,
+  overshoot: 1.025,
+  edgeGap: 24,
+  handOffset: 7,
+  handHeight: 48,
+  pushEase: [0.18, 0.65, 0.24, 1] as [number, number, number, number],
+  returnEase: [0.22, 0.8, 0.25, 1] as [number, number, number, number],
+};
+function Buddy({ visible, greet, pose, buddyRef, x, y, opacity }: { visible: boolean; greet: boolean; pose: 'push' | 'walk' | null; buddyRef: React.RefObject<HTMLDivElement | null>; x: MotionValue<number>; y: MotionValue<number>; opacity: MotionValue<number> }) {
   const [mood, setMood] = useState<'idle' | 'hover' | 'click' | 'exercise' | 'glow'>('idle');
   const [message, setMessage] = useState('');
   const action = useRef(0);
@@ -47,13 +60,13 @@ function Buddy({ active }: { active: boolean }) {
     timeout.current = setTimeout(() => { setMood('idle'); setMessage(''); }, 3300);
   }, []);
   useEffect(() => {
-    if (!active) return;
+    if (!greet) return;
     perform(0);
     const interval = setInterval(() => { action.current += 1; perform(action.current); }, 8000);
     return () => { clearInterval(interval); if (timeout.current) clearTimeout(timeout.current); };
-  }, [active, perform]);
-  if (!active) return null;
-  return <div className="os-buddy"><p className={`os-buddy__speech ${message ? 'is-visible' : ''}`} role="status">{message}</p><button type="button" aria-label="Say hi to the robot" onClick={() => { action.current += 1; perform(action.current); }}><Robot mood={mood} /></button></div>;
+  }, [greet, perform]);
+  if (!visible) return null;
+  return <motion.div ref={buddyRef} className="os-buddy" style={{ x, y, opacity }}><p className={`os-buddy__speech ${message ? 'is-visible' : ''}`} role="status">{message}</p><button type="button" aria-label="Say hi to the robot" onClick={() => { action.current += 1; perform(action.current); }}><Robot mood={pose ?? mood} /></button></motion.div>;
 }
 
 export function JashOS({ projects }: { projects: Project[] }) {
@@ -68,6 +81,20 @@ export function JashOS({ projects }: { projects: Project[] }) {
   const [preview, setPreview] = useState<AppId | null>(null);
   const [origin, setOrigin] = useState({ x: '50%', y: '50%' });
   const [clock, setClock] = useState('');
+  const [dockPhase, setDockPhase] = useState<'waiting' | 'pushing' | 'returning' | 'done'>('waiting');
+  const dockRef = useRef<HTMLElement | null>(null);
+  const buddyRef = useRef<HTMLDivElement | null>(null);
+  const pushProgress = useMotionValue(0);
+  const pushDistance = useMotionValue(0);
+  const returnProgress = useMotionValue(0);
+  const contactX = useMotionValue(0);
+  const contactY = useMotionValue(0);
+  const dockOpacity = useMotionValue(0);
+  const dockScale = useMotionValue(1);
+  const robotOpacity = useMotionValue(0);
+  const dockX = useTransform([pushProgress, pushDistance], values => { const [progress, distance] = values as number[]; return distance * (1 - progress); });
+  const robotX = useTransform([dockX, returnProgress, contactX], values => { const [offset, returned, contact] = values as number[]; return (contact + offset) * (1 - returned); });
+  const robotY = useTransform([returnProgress, contactY], values => { const [returned, contact] = values as number[]; return contact * (1 - returned); });
   const cursorRef = useRef<HTMLSpanElement | null>(null);
   const lastIcon = useRef<HTMLButtonElement | null>(null);
   const closeButton = useRef<HTMLButtonElement | null>(null);
@@ -75,6 +102,84 @@ export function JashOS({ projects }: { projects: Project[] }) {
   const app = active === 'about' ? { label: 'About' } : apps.find(item => item.id === active);
   const previewApp = apps.find(item => item.id === preview);
   const introText = portfolio.heroBio;
+  useLayoutEffect(() => {
+    if (intro === 'done' && active) {
+      pushProgress.set(1); returnProgress.set(1); dockOpacity.set(1); robotOpacity.set(1); dockScale.set(1);
+      setDockPhase('done');
+      try { sessionStorage.setItem('jashos-dock-intro-seen', '1'); } catch { /* storage may be disabled */ }
+      return;
+    }
+    if (intro !== 'done' || !dockRef.current || !buddyRef.current) return;
+    const dock = dockRef.current;
+    const buddy = buddyRef.current;
+    let cancelled = false;
+    let finished = false;
+    let pushControl: ReturnType<typeof animate> | undefined;
+    let returnControl: ReturnType<typeof animate> | undefined;
+    let settleControl: ReturnType<typeof animate> | undefined;
+    const measure = () => {
+      const dockRect = dock.getBoundingClientRect();
+      const buddyRect = buddy.getBoundingClientRect();
+      const baseLeft = dockRect.left - dockX.get();
+      const baseRight = dockRect.right - dockX.get();
+      const homeLeft = buddyRect.left - robotX.get();
+      const homeTop = buddyRect.top - robotY.get();
+      pushDistance.set(window.innerWidth + dockIntro.edgeGap - baseLeft);
+      contactX.set(baseRight - dockIntro.handOffset - homeLeft);
+      contactY.set(dockRect.top + dockRect.height / 2 - dockIntro.handHeight - homeTop);
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(dock);
+    window.addEventListener('resize', measure, { passive: true });
+    const finish = () => {
+      if (cancelled || finished) return;
+      finished = true;
+      pushControl?.stop(); returnControl?.stop(); settleControl?.stop();
+      window.removeEventListener('click', skip, true);
+      window.removeEventListener('keydown', skip, true);
+      pushProgress.set(1); returnProgress.set(1);
+      dockScale.set(1);
+      dockOpacity.set(1); robotOpacity.set(1);
+      setDockPhase('done');
+      try { sessionStorage.setItem('jashos-dock-intro-seen', '1'); } catch { /* storage may be disabled */ }
+    };
+    const skip = (event: Event) => {
+      event.preventDefault(); event.stopImmediatePropagation();
+      finish();
+    };
+    let seen = false;
+    try { seen = sessionStorage.getItem('jashos-dock-intro-seen') === '1'; } catch { /* storage may be disabled */ }
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (seen) finish();
+    else if (reduced) { finish(); dockOpacity.set(0); animate(dockOpacity, 1, { duration: .25 }); }
+    else {
+      pushProgress.set(0); returnProgress.set(0);
+      dockOpacity.set(1); robotOpacity.set(1);
+      setDockPhase('pushing');
+      window.addEventListener('click', skip, true);
+      window.addEventListener('keydown', skip, true);
+      pushControl = animate(pushProgress, [0, dockIntro.overshoot, 1], { duration: dockIntro.pushSeconds, times: [0, .86, 1], ease: dockIntro.pushEase, delay: dockIntro.revealDelaySeconds });
+      void pushControl.then(async () => {
+        if (cancelled || finished) return;
+        settleControl = animate(dockScale, [1, .97, 1.012, 1], { duration: dockIntro.settleSeconds, ease: dockIntro.returnEase });
+        await settleControl;
+        if (cancelled || finished) return;
+        setDockPhase('returning');
+        returnControl = animate(returnProgress, 1, { duration: dockIntro.returnSeconds, ease: dockIntro.returnEase, delay: dockIntro.momentumPauseSeconds });
+        await returnControl;
+        finish();
+      });
+    }
+    return () => {
+      cancelled = true;
+      pushControl?.stop(); returnControl?.stop(); settleControl?.stop();
+      observer.disconnect();
+      window.removeEventListener('resize', measure);
+      window.removeEventListener('click', skip, true);
+      window.removeEventListener('keydown', skip, true);
+    };
+  }, [intro, active, pushProgress, pushDistance, returnProgress, contactX, contactY, dockOpacity, robotOpacity, dockScale, dockX, robotX, robotY]);
   useEffect(() => {
     const media = window.matchMedia('(max-width: 600px)');
     const update = () => setIsPhone(media.matches);
@@ -172,14 +277,13 @@ export function JashOS({ projects }: { projects: Project[] }) {
     setActive(id);
   };
   return <div className={`jashos ${intro !== 'done' ? 'jashos--intro' : ''}`}>
-    <main className={`os-desktop ${intro === 'done' ? 'os-desktop--ready' : ''}`} id="desktop" aria-label="Portfolio desktop" inert={intro !== 'done' || Boolean(active)}>
+    <main className={`os-desktop ${intro === 'done' ? 'os-desktop--ready' : ''} os-desktop--${dockPhase}`} id="desktop" aria-label="Portfolio desktop" inert={intro !== 'done' || Boolean(active)}>
 
       <div className="os-desktop__inner"><div className="os-welcome"><p className="os-welcome__eyebrow">PORTFOLIO</p><h1>{portfolio.name}</h1><h2>{portfolio.role}</h2><div className="os-welcome__availability"><span>Available for opportunities</span><span>{portfolio.headline}</span></div><ActivityHeatmaps /></div>
         <nav className="os-icons" aria-label="Portfolio apps">{apps.map(item => <div className="os-icon-wrap" key={item.id}><button data-app={item.id} className="os-icon" onClick={event => open(item.id, event)} onPointerEnter={event => { if (event.pointerType === 'mouse') setPreview(item.id); }} onPointerLeave={() => setPreview(null)} onFocus={() => setPreview(item.id)} onBlur={() => setPreview(null)} aria-label={`Open ${item.label}`}><span className="os-icon__tile"><item.icon aria-hidden="true" strokeWidth={1.6} /></span><span>{item.label}</span></button></div>)}{previewApp && previewApp.preview.length > 0 && <div className={`os-preview os-preview--${previewApp.id}`} role="status"><strong>{previewApp.label}</strong><ul>{previewApp.preview.map(text => <li key={text}>{text}</li>)}</ul></div>}</nav>
-        <Buddy active={intro === 'done' && !active} />
+        <Buddy visible={intro === 'done' && !active} greet={dockPhase === 'done' && !active} pose={dockPhase === 'pushing' ? 'push' : dockPhase === 'returning' ? 'walk' : null} buddyRef={buddyRef} x={robotX} y={robotY} opacity={robotOpacity} />
       </div>
-      <footer className="os-shelf"><div className="os-shelf__item os-shelf__item--about"><button className="os-shelf__about" data-app="about" onClick={event => open('about', event)} aria-label="Open About"><UserRound size={18} strokeWidth={1.6} /> About</button><div className="os-shelf__tooltip os-shelf__tooltip--account"><Image src={myPic} alt="" width={40} height={40} /><span><strong>{portfolio.name}</strong><small>{portfolio.role}</small></span></div></div><div className="os-shelf__social">{taskbarItems.map(({ name, icon: Icon, detail }) => <div className="os-shelf__item" key={name}><button aria-label={`Open ${name} action center`} onClick={() => setActionCenter(value => value ? null : name)}><Icon size={17} strokeWidth={1.6} /></button><div className="os-shelf__tooltip"><Icon size={18} strokeWidth={1.5} /><span><strong>{name}</strong><small>{detail}</small></span></div></div>)}</div><span className="os-clock">{clock}</span></footer>
-      <details className="os-system-index"><summary>Portfolio index</summary><div className="os-system-index__panel"><h2>Explore Jashwanth&apos;s portfolio</h2><p>{portfolio.professionalSummary}</p><h3>Projects</h3><ul>{projects.map(project => <li key={project.slug}><a href={`/projects/${project.slug}`}>{project.meta.title}</a></li>)}</ul><h3>Experience</h3><ul>{portfolio.experiences.map(item => <li key={item.company}>{item.role} · {item.company}</li>)}</ul><h3>Highlights</h3><ul>{portfolio.hackathons.slice(0,2).map(item => <li key={item.title}>{item.title}</li>)}{portfolio.certifications.slice(0,2).map(item => <li key={item.title}>{item.title}</li>)}</ul></div></details>
+      <motion.footer ref={dockRef} className="os-shelf" style={{ x: dockX, scale: dockScale, opacity: dockOpacity }} transformTemplate={(_, generated) => `translateX(-50%) ${generated}`} inert={intro !== 'done' || dockPhase !== 'done' || Boolean(active)}><div className="os-shelf__item os-shelf__item--about"><button className="os-shelf__about" data-app="about" onClick={event => open('about', event)} aria-label="Open About"><UserRound size={18} strokeWidth={1.6} /> About</button><div className="os-shelf__tooltip os-shelf__tooltip--account"><Image src={myPic} alt="" width={40} height={40} /><span><strong>{portfolio.name}</strong><small>{portfolio.role}</small></span></div></div><div className="os-shelf__social">{taskbarItems.map(({ name, icon: Icon, detail }) => <div className="os-shelf__item" key={name}><button aria-label={`Open ${name} action center`} onClick={() => setActionCenter(value => value ? null : name)}><Icon size={17} strokeWidth={1.6} /></button><div className="os-shelf__tooltip"><Icon size={18} strokeWidth={1.5} /><span><strong>{name}</strong><small>{detail}</small></span></div></div>)}</div><span className="os-clock">{clock}</span></motion.footer>
 
     </main>
     <AnimatePresence>{intro !== 'done' && <motion.section className="os-boot" aria-label="Portfolio introduction" initial={false} exit={{ opacity: 0 }} transition={{ duration: reduceMotion ? 0 : .15 }}><button className="os-skip" onClick={() => setIntro('done')}>Skip intro</button><div className={`os-laptop ${intro === 'zoom' ? 'os-laptop--zoom' : ''}`}><div className="os-laptop__lid"><div className="os-laptop__screen"><div className="os-login"><Image src={myPic} alt="Jashwanth portrait" width={88} height={88} priority className="os-login__avatar" /><p className="os-login__name">{portfolio.name}</p><p className="os-login__typing">{introText.slice(0, typed)}<span aria-hidden="true">▍</span></p>{signingIn && <p className="os-login__signing"><LoaderCircle size={17} className="os-spinner" /> Signing you in…</p>}</div></div></div><div className="os-laptop__base" /></div></motion.section>}</AnimatePresence>
